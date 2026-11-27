@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-mono: "Roboto Mono", monospace;
   --color-theme-bg: var(--bg-color);
   --color-theme-primary: var(--primary-color);
   --color-theme-secondary: var(--secondary-color);

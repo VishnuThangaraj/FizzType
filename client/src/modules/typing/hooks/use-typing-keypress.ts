@@ -8,11 +8,27 @@ import {
 } from "react";
 import type { TypingCount } from "../types/typing.types";
 import { initialTypingCountState } from "../state/initial-typing-state";
-
 import { sampleWords } from "../../../shared/data/sample-words.data";
 import { useTheme } from "../../../shared/context";
 
-export const useTypingKeyPress = (isFocused: boolean = true) => {
+export interface KeyPressStats {
+  correct: number;
+  incorrect: number;
+  extra: number;
+  missed: number;
+}
+
+export interface UseTypingKeyPressOptions {
+  isFocused?: boolean;
+  onKeyLog?: (type: "correct" | "incorrect" | "extra") => void;
+}
+
+export const useTypingKeyPress = (
+  options: boolean | UseTypingKeyPressOptions = true,
+) => {
+  const isFocused = typeof options === "boolean" ? options : (options.isFocused ?? true);
+  const onKeyLog = typeof options === "object" ? options.onKeyLog : undefined;
+
   const { tertiary, invalid } = useTheme();
   const valid = tertiary;
 
@@ -32,12 +48,37 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [typedWords, setTypedWords] = useState<Record<number, string>>({});
 
+  const [charStats, setCharStats] = useState<KeyPressStats>({
+    correct: 0,
+    incorrect: 0,
+    extra: 0,
+    missed: 0,
+  });
+
+  const onKeyLogRef = useRef(onKeyLog);
+  onKeyLogRef.current = onKeyLog;
+
   const handleUpdateKeyPress = useCallback(
     (letter: string) => {
-      const currentWord = sampleWords[wordCount?.total] || "";
-      if (currentIndex >= currentWord.length) return;
+      const currentWordIndex = wordCount.total % sampleWords.length;
+      const currentWord = sampleWords[currentWordIndex] || "";
 
-      const isCorrect = currentWord[currentIndex] === letter;
+      // Allow up to 10 extra characters
+      if (currentIndex >= currentWord.length + 10) return;
+
+      const isExtra = currentIndex >= currentWord.length;
+      const isCorrect = !isExtra && currentWord[currentIndex] === letter;
+
+      if (isExtra) {
+        setCharStats((prev) => ({ ...prev, extra: prev.extra + 1 }));
+        onKeyLogRef.current?.("extra");
+      } else if (isCorrect) {
+        setCharStats((prev) => ({ ...prev, correct: prev.correct + 1 }));
+        onKeyLogRef.current?.("correct");
+      } else {
+        setCharStats((prev) => ({ ...prev, incorrect: prev.incorrect + 1 }));
+        onKeyLogRef.current?.("incorrect");
+      }
 
       setLetterCount((prev) => ({
         total: prev.total + 1,
@@ -51,7 +92,7 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
 
       setCurrentIndex((prev) => prev + 1);
     },
-    [wordCount, currentIndex],
+    [wordCount.total, currentIndex],
   );
 
   const handleBackspacePress = useCallback(() => {
@@ -65,17 +106,38 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
       });
       setCurrentIndex((prev) => prev - 1);
     }
-  }, [wordCount, currentIndex]);
+  }, [wordCount.total, currentIndex]);
 
   const handleSpacePress = useCallback(() => {
-    if (currentIndex > 0 && wordCount.total < sampleWords.length - 1) {
+    if (currentIndex > 0) {
+      const currentWordIndex = wordCount.total % sampleWords.length;
+      const currentWord = sampleWords[currentWordIndex] || "";
+      const typed = typedWords[wordCount.total] || "";
+
+      let missedInWord = 0;
+      if (currentIndex < currentWord.length) {
+        missedInWord = currentWord.length - currentIndex;
+      }
+
+      const isWordCorrect = typed === currentWord;
+
+      setCharStats((prev) => ({
+        ...prev,
+        missed: prev.missed + missedInWord,
+        correct: isWordCorrect ? prev.correct + 1 : prev.correct,
+      }));
+
+      if (isWordCorrect) {
+        onKeyLogRef.current?.("correct");
+      }
+
       setWordCount((prev) => ({
         total: prev.total + 1,
-        correct: prev.correct + 1,
+        correct: isWordCorrect ? prev.correct + 1 : prev.correct,
       }));
       setCurrentIndex(0);
     }
-  }, [currentIndex, wordCount]);
+  }, [currentIndex, wordCount.total, typedWords]);
 
   // Detect keypress
   useEffect(() => {
@@ -92,9 +154,9 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
 
       if (!isFocused) return;
 
-      if (/^[a-z]$/.test(e.key)) {
+      if (/^[a-zA-Z0-9.,'!?:;\-_/]$/.test(e.key)) {
         setCurrentKey(e.key);
-        handleUpdateKeyPress(e.key);
+        handleUpdateKeyPress(e.key.toLowerCase());
       } else if (e.key === "Backspace") {
         e.preventDefault();
         handleBackspacePress();
@@ -118,6 +180,12 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
     setCurrentIndex(0);
     setCurrentKey("");
     setTypedWords({});
+    setCharStats({
+      correct: 0,
+      incorrect: 0,
+      extra: 0,
+      missed: 0,
+    });
   }, []);
 
   return {
@@ -130,6 +198,7 @@ export const useTypingKeyPress = (isFocused: boolean = true) => {
     letterCount,
     currentIndex,
     typedWords,
+    charStats,
 
     // data
     sampleWords,

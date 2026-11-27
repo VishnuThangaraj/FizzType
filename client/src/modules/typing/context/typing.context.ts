@@ -17,6 +17,11 @@ export const TypingContext = createContext<TypingContextType>({
   isTypingStarted: false,
   setIsTypingStarted: () => {},
   resetTypingStarted: () => {},
+  isTestCompleted: false,
+  setIsTestCompleted: () => {},
+  resultData: null,
+  setResultData: () => {},
+  resetTest: () => {},
 });
 
 export const useTypingContext = (): TypingContextType => {

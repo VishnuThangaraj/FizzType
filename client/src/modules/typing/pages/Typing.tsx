@@ -5,9 +5,15 @@ import LanguageSelector from "../components/LanguageSelector";
 import ModeSelector from "../components/ModeSelector";
 import TypingScreen from "../components/TypingScreen";
 import useTyping from "../hooks/use-typing";
+import TypingResult from "./TypingResult";
 
 const Typing = () => {
-  const { isTypingStarted } = useTyping();
+  const { isTypingStarted, isTestCompleted, resultData, resetTest } =
+    useTyping();
+
+  if (isTestCompleted && resultData) {
+    return <TypingResult result={resultData} onRestart={resetTest} />;
+  }
 
   return (
     <div className="relative flex-1 flex flex-col">
@@ -21,7 +27,6 @@ const Typing = () => {
         <ModeSelector />
         <DurationSelector />
       </div>
-
 
       <div className="flex-1 flex flex-col items-center justify-center gap-4 pb-40">
         <div

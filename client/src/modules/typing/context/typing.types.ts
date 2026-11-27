@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { FilterGroup, TypingModes } from "../types/typing.types";
+import type { FilterGroup, TypingModes, TypingResultData } from "../types/typing.types";
 
 export interface TypingContextType {
   duration: number;
@@ -12,4 +12,9 @@ export interface TypingContextType {
   isTypingStarted: boolean;
   setIsTypingStarted: Dispatch<SetStateAction<boolean>>;
   resetTypingStarted: () => void;
+  isTestCompleted: boolean;
+  setIsTestCompleted: Dispatch<SetStateAction<boolean>>;
+  resultData: TypingResultData | null;
+  setResultData: Dispatch<SetStateAction<TypingResultData | null>>;
+  resetTest: () => void;
 }

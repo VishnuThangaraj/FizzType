@@ -4,7 +4,7 @@ import {
   initialModeState,
   initialTypingState,
 } from "../state/initial-typing-state";
-import type { FilterGroup, TypingModes } from "../types/typing.types";
+import type { FilterGroup, TypingModes, TypingResultData } from "../types/typing.types";
 import { TypingContext } from "./typing.context";
 import type { TypingContextType } from "./typing.types";
 
@@ -18,6 +18,8 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
   const [filterGroup, setFilterGroup] =
     useState<FilterGroup[]>(initialFilterGroupState);
   const [isTypingStarted, setIsTypingStarted] = useState<boolean>(false);
+  const [isTestCompleted, setIsTestCompleted] = useState<boolean>(false);
+  const [resultData, setResultData] = useState<TypingResultData | null>(null);
 
   const toggleFilterGroup = useCallback((value: FilterGroup) => {
     setFilterGroup((prev) =>
@@ -29,6 +31,12 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
 
   const resetTypingStarted = useCallback(() => {
     setIsTypingStarted(false);
+  }, []);
+
+  const resetTest = useCallback(() => {
+    setIsTypingStarted(false);
+    setIsTestCompleted(false);
+    setResultData(null);
   }, []);
 
   const value: TypingContextType = useMemo(
@@ -43,6 +51,11 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
       isTypingStarted,
       setIsTypingStarted,
       resetTypingStarted,
+      isTestCompleted,
+      setIsTestCompleted,
+      resultData,
+      setResultData,
+      resetTest,
     }),
     [
       duration,
@@ -51,6 +64,9 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
       toggleFilterGroup,
       isTypingStarted,
       resetTypingStarted,
+      isTestCompleted,
+      resultData,
+      resetTest,
     ],
   );
 
