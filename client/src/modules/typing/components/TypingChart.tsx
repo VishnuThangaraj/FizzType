@@ -6,6 +6,7 @@ interface TypingChartProps {
   history: SecondHistoryItem[];
   duration: number;
   avgWpm: number;
+  startGraphsAtZero?: boolean;
 }
 
 // Generates smooth SVG path string through points
@@ -34,7 +35,12 @@ const generateSmoothPath = (points: { x: number; y: number }[]): string => {
   return path;
 };
 
-const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
+const TypingChart = ({
+  history,
+  duration,
+  avgWpm,
+  startGraphsAtZero = true,
+}: TypingChartProps) => {
   const { accent, primary, tertiary, invalid, background } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState<number>(500);
@@ -66,44 +72,38 @@ const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
   const plotWidth = svgWidth - margin.left - margin.right;
   const plotHeight = svgHeight - margin.top - margin.bottom;
 
-  // Fill in missing seconds if history has gaps
+  // Use only recorded second samples without padding gaps with fabricated avgWpm
   const normalizedData = useMemo(() => {
-    const totalSeconds = Math.max(duration, history.length, 1);
-    const dataMap = new Map<number, SecondHistoryItem>();
-    history.forEach((item) => dataMap.set(item.second, item));
-
-    const result: SecondHistoryItem[] = [];
-    let lastWpm = avgWpm;
-    let lastRaw = avgWpm;
-
-    for (let s = 1; s <= totalSeconds; s++) {
-      if (dataMap.has(s)) {
-        const item = dataMap.get(s)!;
-        lastWpm = item.wpm;
-        lastRaw = item.raw;
-        result.push(item);
-      } else {
-        result.push({
-          second: s,
-          wpm: lastWpm,
-          raw: lastRaw,
-          errors: 0,
-        });
-      }
+    if (history.length > 0) {
+      return [...history].sort((a, b) => a.second - b.second);
     }
-    return result;
+    return [
+      {
+        second: Math.max(1, duration || 1),
+        wpm: avgWpm,
+        raw: avgWpm,
+        errors: 0,
+      },
+    ];
   }, [history, duration, avgWpm]);
 
-  // Determine Y-axis max for WPM
-  const maxWpmValue = useMemo(() => {
-    const maxVal = Math.max(
-      120,
+  // Scale Y-axis naturally from observed data instead of a hardcoded 120 floor
+  const { minWpmValue, maxWpmValue } = useMemo(() => {
+    const allValues = [
       avgWpm,
-      ...normalizedData.map((d) => Math.max(d.wpm, d.raw)),
-    );
-    // Round up to multiple of 40
-    return Math.ceil(maxVal / 40) * 40;
-  }, [normalizedData, avgWpm]);
+      ...normalizedData.flatMap((d) => [d.wpm, d.raw]),
+    ];
+    const observedMin = Math.min(...allValues);
+    const observedMax = Math.max(20, ...allValues);
+
+    const minVal = startGraphsAtZero
+      ? 0
+      : Math.max(0, Math.floor(observedMin / 10) * 10);
+
+    const step = observedMax <= 80 ? 20 : 40;
+    const maxVal = Math.max(minVal + 20, Math.ceil(observedMax / step) * step);
+    return { minWpmValue: minVal, maxWpmValue: maxVal };
+  }, [normalizedData, avgWpm, startGraphsAtZero]);
 
   // Determine Y-axis max for Errors
   const maxErrorsValue = useMemo(() => {
@@ -122,7 +122,12 @@ const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
   };
 
   const getY = (val: number) => {
-    return margin.top + plotHeight - (val / maxWpmValue) * plotHeight;
+    const span = Math.max(1, maxWpmValue - minWpmValue);
+    return (
+      margin.top +
+      plotHeight -
+      ((val - minWpmValue) / span) * plotHeight
+    );
   };
 
   const getErrorY = (err: number) => {
@@ -148,9 +153,12 @@ const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
   const rawPath = useMemo(() => generateSmoothPath(rawPoints), [rawPoints]);
 
   // Y-axis tick intervals (4 steps)
-  const yTicks = [0, maxWpmValue * 0.333, maxWpmValue * 0.666, maxWpmValue].map(
-    (v) => Math.round(v),
-  );
+  const yTicks = [
+    minWpmValue,
+    minWpmValue + (maxWpmValue - minWpmValue) * 0.333,
+    minWpmValue + (maxWpmValue - minWpmValue) * 0.666,
+    maxWpmValue,
+  ].map((v) => Math.round(v));
 
   // Error tick intervals (0 to maxErrorsValue)
   const errorTicks = [0, 1, 2, 3];
@@ -199,6 +207,8 @@ const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
     >
       <svg
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        data-y-min={minWpmValue}
+        data-y-max={maxWpmValue}
         className="w-full h-auto overflow-visible cursor-crosshair"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}

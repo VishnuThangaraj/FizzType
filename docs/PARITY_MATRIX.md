@@ -13,34 +13,34 @@
 
 | Feature / Sub-feature | Status | Verification | Audit IDs | Notes |
 |---|---|---|---|---|
-| **Mode: Time** (15 / 30 / 60 / 120 / custom) | Partial | Verified (repo: `packages/schemas`, `frontend/src/ts/test`) | `AUD-008`, `AUD-009` | 15/30/60/120 buttons work; custom duration tool icon has no click handler; timer uses drifting `setInterval` |
-| **Mode: Words** (10 / 25 / 50 / 100 / custom) | Broken | Verified (repo: `frontend/src/ts/test`, `packages/schemas`) | `AUD-008` | Mode button highlights `words`, but TypingScreen still shows time selector & runs countdown timer |
-| **Mode: Quote** (all / short / medium / long / thicc, search, favorite, submit, rate, report) | Broken | Verified (repo: `frontend/static/quotes`, `packages/schemas`) | `AUD-008` | Mode button exists only; no quotes data, length selector, search, favorite, submit, rate, or report |
-| **Mode: Zen** | Broken | Verified (repo: `frontend/src/ts/test/test-logic.ts`) | `AUD-008` | Mode button exists only; no open-ended typing / Shift+Enter finish |
-| **Mode: Custom text** (modal, word/time/section limits, delimiter, saved texts, generator) | Broken | Verified (repo: `frontend/src/ts/test`) | `AUD-008` | Mode button exists only; no custom text editor or saved texts |
-| **Punctuation & Numbers toggles** | Broken | Verified (repo: `packages/schemas/src/configs.ts`) | `AUD-008` | UI toggles update context array, ignored by `sampleWords` |
-| **Languages** (english, english_1k/5k/10k/25k/450k, code languages, other languages) | Broken | Verified (repo: `packages/schemas`) | `AUD-008` | Static `"english"` label with no picker or language word lists |
-| **Difficulty** (normal, expert, master) | Missing | Verified (repo: `packages/schemas`) | — | No fail-on-error-word (expert) or fail-on-any-error (master) |
-| **Funbox modifiers** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) / Unverified full list in browser | — | None in FizzType |
-| **Word generation & infinite scroll** | Broken | Verified (repo: `frontend/src/ts/test`) | `AUD-007`, `AUD-033` | Fixed unshuffled 432-word list; wraps index mod 432 while DOM stops at 432 |
-| **Caret styles** (off, default, block, outline, underline, etc.) | Partial | Verified (repo: `packages/schemas/src/configs.ts`) | — | Only smooth slim bar (`default`) implemented |
-| **Smooth caret** (off, slow, medium, fast) | Partial | Verified (repo: `packages/schemas/src/configs.ts`) | — | Hardcoded 100ms transition; no speed setting |
-| **Pace caret** (off, average, pb, custom, etc.) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Live WPM / Accuracy / Burst / Timer styles** | Partial | Verified (repo: `packages/schemas/src/configs.ts`) | — | Only basic `MM:SS` timer shown; no live WPM/acc/burst or bar/mini styles |
-| **Focus mode** (fade navbar/footer/selectors on typing start) | Partial | Verified (repo: `frontend/src/ts/pages`) | — | Fades navbar/footer/selectors on start; lacks strict focus styling |
-| **Blind mode** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | No blind mode hiding error highlights until result |
-| **Stop on error** (off, word, letter) & **Delete on error** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Confidence mode** (off, on, max) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Cannot lock backspace on previous/current word |
-| **Freedom mode & strict space** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Cannot backspace to previous words; space on empty word ignored |
-| **Extra & missed letters** | Partial | Verified (repo: `packages/event-log`, `frontend/src/ts/test`) | `AUD-001` | Extra letters render (up to 10); missed letters only counted on Space, not scored accurately |
-| **Backspace across words & Ctrl+Backspace** | Missing | Verified (repo: `frontend/src/ts/test`) | `AUD-006` | Backspace stops at `currentIndex === 0`; `Ctrl+Backspace` deletes 1 char |
-| **Restart & next-test shortcuts** (`Tab > Enter`, `quickRestart`: off/esc/tab/enter) | Broken | Verified (repo: `packages/schemas/src/configs.ts`) | `AUD-010` | `TypingScreen` resets on single `Tab`; `FooterKeys` & `TypingResult` say `Tab > Enter` |
-| **Caps Lock warning** | Partial | Verified (repo: `frontend/src/ts/test`) | `AUD-006` | Indicator toggles, but keypress handler `.toLowerCase()` hides Caps Lock typing errors |
-| **Out-of-focus overlay** | Partial | Verified (repo: `frontend/src/ts/test`) | `AUD-020` | Shows after 15s inactivity; capture listener blocks shortcuts & `Tab` accessibility |
-| **IME & composition input / mobile keyboards** | Missing | Verified (repo: `frontend/src/ts/test/test-input.ts`) | `AUD-006` | `window` `keydown` only; no hidden input/composition events or mobile virtual keyboard support |
-| **Command line palette** (`Esc` / `Ctrl+Shift+P` reaching every setting) | Missing | Verified (repo: `frontend/src/ts/commandline`) | `AUD-014` | `Ctrl+Shift+P` opens Theme modal only; `Escape` opens nothing |
-| **Shareable test-settings links** (`?testSettings=...`) | Missing | Unverified (browser unavailable) | — | Not implemented |
-| **Live visual layout parity** (spacing, typography, animations) | Partial | Unverified (browser unavailable) | — | Needs Chrome visual check or screenshots against live site |
+| **Mode: Time** (15 / 30 / 60 / 120 / custom) | Done | Verified (Phase 5 UI & E2E) | `AUD-008`, `AUD-009` | 15/30/60/120 + `CustomDurationModal` (`1h 30m` / `0` infinite) backed by `MonotonicTimer` |
+| **Mode: Words** (10 / 25 / 50 / 100 / custom) | Done | Verified (Phase 5 UI & E2E) | `AUD-008` | 10/25/50/100 + `CustomWordsModal` + finite completion without extra word streaming |
+| **Mode: Quote** (all / short / medium / long / thicc, search, favorite, submit, rate, report) | Partial | Verified (Phase 5 UI) | `AUD-008` | Length groups, `QuoteSearchModal`, and local favorites done; server submit/rate/report in Phase 10 |
+| **Mode: Zen** | Done | Verified (Phase 5 UI) | `AUD-008` | Freeform typing + `Shift+Enter` completion |
+| **Mode: Custom text** (modal, word/time/section limits, delimiter, saved texts, generator) | Done | Verified (Phase 5 UI & tests) | `AUD-008` | `CustomTextModal` (`simple`/`repeat`/`shuffle`/`random`, `|` delimiter, limits, local presets) |
+| **Punctuation & Numbers toggles** | Done | Verified (Phase 5 UI & tests) | `AUD-008` | Connected to clean-room word/punctuation generator & immediate restart |
+| **Languages** (english, english_1k/5k/10k/25k/450k, code languages, other languages) | Partial | Verified (Phase 5 UI & tests) | `AUD-008` | `LanguageModal` switches across `SUPPORTED_LANGUAGES`; additional corpus expansions optional |
+| **Difficulty** (normal, expert, master) | Done | Verified (Phase 4 & 5 UI) | — | Normal, Expert, Master enforced in `TypingEngine` & selectable via Command Line / `TestModesNotice` |
+| **Funbox modifiers** | Done | Verified (Phase 4 & 5 UI) | — | 27 funbox generators/transforms & visual modifiers reachable via Command Line |
+| **Word generation & infinite scroll** | Done | Verified (Phase 4 & 5) | `AUD-007`, `AUD-033` | Clean-room lists, dynamic word streaming for time/infinite modes, O(1) memoized `<Word>` |
+| **Caret styles** (off, default, block, outline, underline, etc.) | Done | Verified (`Caret.spec.tsx`) | — | All 8 caret styles (`off`, `default`, `block`, `outline`, `underline`, `carrot`, `banana`, `monkey`) |
+| **Smooth caret** (off, slow, medium, fast) | Done | Verified (`Caret.spec.tsx`) | — | Supports `off`, `fast`, `medium`, `slow` transition speeds |
+| **Pace caret** (off, average, pb, custom, etc.) | Done | Verified (`Caret.spec.tsx`) | — | `use-pace-caret` & `PaceCaret` advance monotonically at configured target WPM |
+| **Live WPM / Accuracy / Burst / Timer styles** | Done | Verified (`LiveStats.spec.tsx`) | — | `timerStyle` (`off`/`bar`/`text`/`mini`/`flash_*`), live WPM/acc/burst, speed units, decimals |
+| **Focus mode** (fade navbar/footer/selectors on typing start) | Done | Verified (Phase 5 UI) | — | Smoothly fades navbar/footer/selectors when typing starts |
+| **Blind mode** | Done | Verified (Phase 5 UI) | — | Hides word/letter error highlights during active test; revealed in Result View |
+| **Stop on error** (off, word, letter) & **Delete on error** | Done | Verified (Phase 4 & 5) | — | Enforced cleanly in `TypingEngine` |
+| **Confidence mode** (off, on, max) | Done | Verified (Phase 4 & 5) | — | Locks backspace on previous or all words per config |
+| **Freedom mode & strict space** | Done | Verified (Phase 4 & 5) | — | Supports backspace across words (`freedomMode`) and strict space blocking |
+| **Extra & missed letters** | Done | Verified (Phase 4 & 5) | `AUD-001` | Exact Monkeytype character breakdown `[correct, incorrect, extra, missed]` |
+| **Backspace across words & Ctrl+Backspace** | Done | Verified (`TypingArea.spec.tsx`) | `AUD-006` | Supports backspace across words & `Ctrl/Alt/Meta+Backspace` word delete |
+| **Restart & next-test shortcuts** (`Tab > Enter`, `quickRestart`: off/esc/tab/enter) | Done | Verified (`TypingArea.spec.tsx`) | `AUD-010` | Enforces `quickRestart` config (`Tab > Enter` when `off`) |
+| **Caps Lock warning** | Done | Verified (Phase 5 UI) | `AUD-006` | `WordsInput` preserves exact case without forcing lowercase |
+| **Out-of-focus overlay** | Done | Verified (Phase 5 UI) | `AUD-020` | Dismissible button overlay without capture-phase shortcut blocking |
+| **IME & composition input / mobile keyboards** | Done | Verified (`TypingArea.spec.tsx`) | `AUD-006` | Hidden `<textarea id="wordsInput">` with `beforeinput`, `input`, and `composition*` events + `CompositionDisplay` |
+| **Command line palette** (`Esc` / `Ctrl+Shift+P` reaching every setting) | Done | Verified (`CommandLineModal.spec.tsx`) | `AUD-014` | Full hierarchical + flat searchable Command Line (`Esc` & `Ctrl+Shift+P`) with live theme preview |
+| **Shareable test-settings links** (`?testSettings=...`) | Done | Verified (`url-actions.spec.ts`) | — | Base64URL + schema validation (`encodeTestSettings`/`decodeTestSettings`) + `ShareTestSettingsModal` |
+| **Live visual layout parity** (spacing, typography, animations) | Partial | Unverified (external browser check blocked in audit) | — | Verified against FizzType headless Chromium E2E; Monkeytype live visual polish ongoing |
 
 ---
 
@@ -48,16 +48,16 @@
 
 | Feature / Sub-feature | Status | Verification | Audit IDs | Notes |
 |---|---|---|---|---|
-| **Primary stats (WPM, accuracy)** | Broken | Verified (repo: `frontend/src/ts/test/test-stats.ts`) | `AUD-001`, `AUD-002`, `AUD-004` | Layout matches, but WPM/acc formulas & integer rounding are wrong |
-| **Secondary stats (test type, raw, chars, consistency, time)** | Broken | Verified (repo: `frontend/src/ts/test/test-stats.ts`, `kogasa`) | `AUD-003`, `AUD-005`, `AUD-016` | Wrong `raw` and `consistency` math; session time breaks at `>=60s` |
-| **Per-second chart (WPM, raw/burst, errors, hover tooltip)** | Partial | Verified (repo: `frontend/src/ts/test`) | `AUD-017` | SVG chart renders, but pads missing seconds with `avgWpm` and hardcodes min Y-max 120 |
-| **Input history (words history + corrected/missed highlight)** | Missing | Verified (repo: `frontend/src/ts/test`) | `AUD-015` | Stats breakdown (`faBars`) button has no `onClick` |
-| **Watch replay** | Missing | Verified (repo: `frontend/src/ts/test`) | `AUD-015` | Replay button (`faBackwardStep`) has no `onClick` |
-| **Practice missed / slow words** | Missing | Verified (repo: `frontend/src/ts/test`) | `AUD-015` | Practice button (`faTriangleExclamation`) just calls `onRestart` |
-| **Personal-best marker & crown/confetti** | Missing | Verified (repo: `backend/src/api/controllers/result.ts`) | — | No PB tracking or crown indicator |
-| **Screenshot export (image) & copy** | Partial | Unverified (browser unavailable) | `AUD-015` | Image button copies plain text only, no PNG/canvas screenshot |
-| **Result tags selector & sign-in prompt** | Broken | Unverified (browser unavailable) | `AUD-015` | Sign-in button has no `onClick`; no tags UI |
-| **Result saving & invalidation notices** (too short, AFK, repeated, failed) | Missing | Verified (repo: `backend/src/anticheat`) | — | Not implemented |
+| **Primary stats (WPM, accuracy)** | Done | Verified (Phase 4 & 5) | `AUD-001`, `AUD-002`, `AUD-004` | Exact Monkeytype formulas, decimal/rounded formatting, and `EventLog` replay scoring |
+| **Secondary stats (test type, raw, chars, consistency, time)** | Done | Verified (`TypingResult.spec.tsx`) | `AUD-003`, `AUD-005`, `AUD-016` | Exact `raw`, `kogasa` consistency, and `hh:mm:ss` session formatting |
+| **Per-second chart (WPM, raw/burst, errors, hover tooltip)** | Done | Verified (`TypingResult.spec.tsx`) | `AUD-017` | Natural Y-axis scaling (`startGraphsAtZero`), no fabricated `avgWpm` padding |
+| **Input history (words history + corrected/missed highlight)** | Done | Verified (`TypingResult.spec.tsx`) | `AUD-015` | `ResultWordsHistory` shows per-word typed vs target diffs and missed count |
+| **Watch replay** | Done | Verified (`TypingResult.spec.tsx`) | `AUD-015` | `ResultReplay` plays recorded `EventLog` keystrokes at `0.5x`/`1x`/`2x` with scrubber |
+| **Practice missed / slow words** | Done | Verified (`TypingResult.spec.tsx`) | `AUD-015` | `PracticeWordsModal` launches custom test with missed and/or slowest words |
+| **Personal-best marker & crown/confetti** | Partial | Verified (UI badge ready) | — | Result View supports `isPb` crown badge; backend PB calculation arrives in Phase 7/9 |
+| **Screenshot export (image) & copy** | Done | Verified (`screenshot.ts`) | `AUD-015` | Canvas PNG export with `ClipboardItem` image copy and PNG download fallback |
+| **Result tags selector & sign-in prompt** | Partial | Verified (`TypingResult.spec.tsx`) | `AUD-015` | `"Sign in to save your result"` persists result and navigates to `/login`; tags CRUD in Phase 8 |
+| **Result saving & invalidation notices** (too short, AFK, repeated, failed) | Partial | Verified (UI banner done) | — | Client invalidation banner renders `tooShort`/`failed` (`failReason`); server saving arrives in Phase 7 |
 
 ---
 
@@ -71,7 +71,7 @@
 | **Sound group** (soundVolume, click sound packs, error sound, time warning) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | `change-logs.ts` mentions sound engine in v0.0.1, but zero audio code exists |
 | **Caret group** (smoothCaret, caretStyle, paceCaret, repeatedPace, paceCaretStyle) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
 | **Appearance group** (timerStyle/Color/Opacity, liveStats styles, highlightMode, tapeMode, smoothLineScroll, showAllLines, decimals, speedUnit, startGraphsAtZero, maxLineWidth, fontSize, fontFamily, keymap) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Theme group** (flipTestColors, colorfulMode, customBackground, autoSwitchTheme, randomTheme, preset themes, custom theme editor, favorite themes) | Partial | Verified (repo: `packages/schemas/src/configs.ts`) | `AUD-012`, `AUD-013`, `AUD-024` | 31 preset themes in modal; 3 broken by ID mismatch (`AUD-012`), 10 inverted (`AUD-013`), no custom theme or settings group |
+| **Theme group** (flipTestColors, colorfulMode, customBackground, autoSwitchTheme, randomTheme, preset themes, custom theme editor, favorite themes) | Partial | Verified (`theme.constant.ts`) | `AUD-012`, `AUD-013`, `AUD-024` | 31 preset themes fixed (`AUD-012`/`AUD-013` closed) + Command Line preview; custom theme & settings group in Phase 6 |
 | **Hide elements group** (showKeyTips, showOutOfFocusWarning, capsLockWarning, showAverage, showPb) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented (ads excluded per prompt) |
 | **Danger zone group** (import/export JSON config, reset settings) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
 | **Keyboard layout emulation & keymap display** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
@@ -107,8 +107,8 @@
 | **About page (`/about`)** (description, live global stats, speed histogram, credits/contributors) | Missing | Unverified (browser unavailable) | `AUD-011` | Navbar info icon links `/about`, falls through to `<Typing />` |
 | **Contact & Support modals** | Done (brand-adapted) | Verified (in FizzType source) | `AUD-021`, `AUD-022` | Implemented with FizzType links; minor Twitter handle mismatch & modal a11y gaps |
 | **Legal pages** (`/terms-of-service`, `/privacy-policy`, `/security-policy`) | Partial | Verified (in FizzType source) | `AUD-021` | Implemented with FizzType branding; PrivacyPolicy mentions unused GA/Sentry |
-| **Footer, Version & Changelog modal** | Partial | Verified (in FizzType source) | `AUD-014` | Works, except `Ctrl+Shift+P` opens theme modal instead of command line |
-| **404 & Error states** | Missing | Verified (repo: `frontend/src/ts/pages`) | `AUD-011` | `*` route silently renders `<Typing />` |
+| **Footer, Version & Changelog modal** | Done | Verified (`CommandLineModal.spec.tsx`) | `AUD-014` | Theme button opens `ThemeSwitchModal`; `Esc` & `Ctrl+Shift+P` open full `CommandLineModal` |
+| **404 & Error states** | Done | Verified (`app.smoke.spec.tsx`, `typing-flow.spec.ts`) | `AUD-011` | Unknown routes render themed `NotFoundPage` (404); `/settings`, `/leaderboards`, `/about`, `/login`, `/account` have route placeholders until Phases 6–11 |
 
 ---
 

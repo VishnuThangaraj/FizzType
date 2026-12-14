@@ -8,7 +8,7 @@
 
 ## Executive Summary (Worst Problems)
 
-> **Phase 4 Progress Note:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-025`, `AUD-026`, `AUD-027`, `AUD-028`, `AUD-031`, and `AUD-032` are **CLOSED**. Pure scoring & engine fixes (`AUD-001`–`AUD-005`, `AUD-009`, plus clean-room word/quote/funbox generators for `AUD-006`–`AUD-008`) are implemented and unit-tested in `@fizztype/shared` and `client/src/modules/typing/engine/`, ready for Phase 5 UI wiring. See `docs/PROGRESS.md`.
+> **Phase 5 Progress Note:** `AUD-001`–`AUD-017`, `AUD-019`, `AUD-020`, `AUD-023`, `AUD-025`–`AUD-028`, and `AUD-031`–`AUD-033` are **CLOSED**. Phase 5 completed Test Page modes/options/modals, caret & pace caret, live stats, Result View (chart, words history, replay, practice words, PNG screenshot), Command Line (`Esc`/`Ctrl+Shift+P`), shareable `?testSettings=` links, and `NotFoundPage` (404). Open audit items remain scoped to Phases 6–11 (`AUD-018` navbar bell inbox in Phase 10; `AUD-021`/`AUD-022`/`AUD-024`/`AUD-029`/`AUD-030` in Phases 6, 11). See `docs/PROGRESS.md`.
 
 FizzType is currently an early client-side prototype (15/30/60/120s English typing test + result view + theme modal + legal pages) paired with a 12-line Express server stub. **It cannot serve as a production typing platform or Monkeytype replica without foundational work across both layers:**
 

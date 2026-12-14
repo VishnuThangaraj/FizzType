@@ -1,9 +1,19 @@
 # FizzType Implementation Progress (`docs/PROGRESS.md`)
 
 **Branch:** `feat/parity-build`  
-**Current Status:** Phase 4 Complete — Awaiting user approval for Phase 5
+**Current Status:** Phase 5 Complete — Awaiting user approval for Phase 6
 
 ## Completed Phases
+
+### Phase 5 — Test Page: Modes, Options, Caret, Result View & Command Line
+- `P5-T01`: Replaced `use-typing-keypress` and `sampleWords` with `TypingEngine`-backed `TypingScreen`, isolated `WordsInput` (`#wordsInput`, mobile `beforeinput`, IME `composition*`, `Tab > Enter` restart, no capture-phase shortcut blocking), `CompositionDisplay`, memoized `Word` components, smooth 3-line / show-all-lines / tape scroll, and `TypingArea.spec.tsx`.
+- `P5-T02`: Built `TestConfigBar`, dynamic `DurationSelector` (`time`, `words`, `quote`, `zen`, `custom`), clickable `LanguageSelector`, and modals (`CustomDurationModal`, `CustomWordsModal`, `CustomTextModal`, `QuoteSearchModal`, `LanguageModal`) with `TestConfigBar.spec.tsx`.
+- `P5-T03`: Implemented all 8 caret styles, 4 smooth caret transition speeds (`Caret.tsx`), and independent `PaceCaret` (`use-pace-caret.ts`, `PaceCaret.tsx`) with `Caret.spec.tsx`.
+- `P5-T04`: Implemented `LiveStats` (`bar`, `mini`, `text`, `flash_text`, `flash_mini`, speed units, decimals) and `TestModesNotice` (`LiveStats.spec.tsx`).
+- `P5-T05`: Fixed `TypingChart` Y-axis scaling (`AUD-017`, no hardcoded 120 floor or fabricated WPM padding) and `TypingResult` session time formatting (`AUD-016`), added `ResultWordsHistory`, `ResultReplay`, `PracticeWordsModal`, invalidation banners, sign-in persistence + `/login` navigation, and canvas PNG screenshot export (`screenshot.ts`) with `TypingResult.spec.tsx`.
+- `P5-T06`: Built full hierarchical + flat searchable `CommandLineModal` (`Escape` & `Ctrl+Shift+P`), `CommandLineProvider`, and `commands.ts` (themes with live hover preview, modes, durations, words, quotes, languages, difficulty, funbox, caret, timer/live stats, navigation, test actions) with `CommandLineModal.spec.tsx`.
+- `P5-T07`: Implemented `?testSettings=` Base64URL encoding/decoding (`url-actions.ts`), `ShareTestSettingsModal`, `NotFoundPage` (404), route placeholders for `/settings`, `/leaderboards`, `/about`, `/login`, `/account`, `/profile/:username`, and Playwright E2E flow (`client/e2e/typing-flow.spec.ts`).
+- **Closed Audit IDs:** `AUD-001`, `AUD-002`, `AUD-003`, `AUD-004`, `AUD-005`, `AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-010`, `AUD-011`, `AUD-013`, `AUD-014`, `AUD-015`, `AUD-016`, `AUD-017`, `AUD-020`, `AUD-033`.
 
 ### Phase 4 — Typing Engine & Scoring (Fully Unit Tested)
 - `P4-T01`: Implemented pure scoring & event-log engine in `shared/src/scoring/` (`numbers.ts`, `chars.ts`, `event-log.ts`, `stats.ts`) with hand-calculated tests (`scoring.spec.ts`: WPM, raw WPM, accuracy, `kogasa` consistency, backspace-spam immunity, `zen` mode, speed unit conversions).

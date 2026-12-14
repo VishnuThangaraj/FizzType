@@ -11,7 +11,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { appVersion } from "../../../../config/app-config";
 import { useTheme } from "../../../context";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import ContactModal from "../../ui/modal/ContactModal";
 import SupportModal from "../../ui/modal/SupportModal";
 import ChangeLogsModal from "../../ui/modal/ChangeLogsModal";
@@ -27,22 +27,6 @@ const Footer = () => {
   const [openContact, setOpenContact] = useState(false);
   const [openVersion, setOpenVersion] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        e.shiftKey &&
-        e.key.toLowerCase() === "p"
-      ) {
-        e.preventDefault();
-        setOpenTheme((prev) => !prev);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const getItemColor = (isActive: boolean, isHovered: boolean) => {
     if (isActive) return accent;

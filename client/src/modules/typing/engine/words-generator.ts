@@ -37,6 +37,15 @@ export interface GeneratedTestWords {
 const wordlistCache = new Map<string, string[]>();
 const quotesCache = new Map<string, QuoteAsset[]>();
 
+export function getCachedLanguageWordlist(languageId: string): string[] {
+  return wordlistCache.get(languageId) ?? DEFAULT_ENGLISH_WORDS;
+}
+
+export function getCachedQuotesForLanguage(languageId = "english"): QuoteAsset[] {
+  const key = languageId.startsWith("english") ? "english" : languageId;
+  return quotesCache.get(key) ?? [];
+}
+
 export async function loadLanguageWordlist(languageId: string): Promise<string[]> {
   if (wordlistCache.has(languageId)) {
     return wordlistCache.get(languageId)!;
@@ -128,7 +137,7 @@ function classifyQuoteGroup(length: number): number {
 function tokenizeCustomText(custom: CustomTextSettings, rng: RngFn): string[] {
   const rawTokens = custom.pipeDelimiter
     ? custom.text
-        .join(" ")
+        .join("|")
         .split("|")
         .map((s) => s.trim())
         .filter(Boolean)

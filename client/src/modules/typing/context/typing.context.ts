@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { DEFAULT_CONFIG } from "@fizztype/shared";
 import type { TypingContextType } from "./typing.types";
 import {
   initialFilterGroupState,
@@ -7,6 +8,8 @@ import {
 } from "../state/initial-typing-state";
 
 export const TypingContext = createContext<TypingContextType>({
+  config: DEFAULT_CONFIG,
+  updateConfig: () => {},
   duration: initialTypingState,
   setDuration: () => {},
   typingMode: initialModeState,
@@ -14,6 +17,17 @@ export const TypingContext = createContext<TypingContextType>({
   filterGroup: initialFilterGroupState,
   setFilterGroup: () => {},
   toggleFilterGroup: () => {},
+  customText: {
+    text: ["The", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"],
+    mode: "repeat",
+    limit: { mode: "none", value: 0 },
+    pipeDelimiter: false,
+  },
+  setCustomText: () => {},
+  specificQuoteId: null,
+  setSpecificQuoteId: () => {},
+  practiceWords: null,
+  startPracticeWords: () => {},
   isTypingStarted: false,
   setIsTypingStarted: () => {},
   resetTypingStarted: () => {},
@@ -21,6 +35,7 @@ export const TypingContext = createContext<TypingContextType>({
   setIsTestCompleted: () => {},
   resultData: null,
   setResultData: () => {},
+  restartNonce: 0,
   resetTest: () => {},
 });
 

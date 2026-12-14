@@ -74,6 +74,17 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     root.style.setProperty("--tertiary-color", currentTheme.tertiary);
     root.style.setProperty("--accent-color", currentTheme.accent);
     root.style.setProperty("--invalid-color", currentTheme.invalid);
+
+    // Semantic CSS variables aligned with target design tokens
+    root.style.setProperty("--main-color", currentTheme.accent);
+    root.style.setProperty("--caret-color", currentTheme.accent);
+    root.style.setProperty("--sub-color", currentTheme.primary);
+    root.style.setProperty("--sub-alt-color", currentTheme.secondary);
+    root.style.setProperty("--text-color", currentTheme.tertiary);
+    root.style.setProperty("--error-color", currentTheme.invalid);
+    root.style.setProperty("--error-extra-color", currentTheme.invalid);
+    root.style.setProperty("--colorful-error-color", currentTheme.invalid);
+    root.style.setProperty("--colorful-error-extra-color", currentTheme.invalid);
   }, [currentTheme]);
 
   const uniqueAvailableThemes = useMemo(() => {
