@@ -1,0 +1,71 @@
+{
+  "language": "english",
+  "groups": [
+    [0, 100],
+    [101, 300],
+    [301, 600],
+    [601, 9999]
+  ],
+  "quotes": [
+    {
+      "id": 1,
+      "text": "You have power over your mind, not outside events. Realize this, and you will find strength.",
+      "source": "Marcus Aurelius, Meditations",
+      "length": 94
+    },
+    {
+      "id": 2,
+      "text": "Nothing is so painful to the human mind as a great and sudden change.",
+      "source": "Mary Shelley, Frankenstein",
+      "length": 69
+    },
+    {
+      "id": 3,
+      "text": "The secret of getting ahead is getting started.",
+      "source": "Attributed public proverb",
+      "length": 47
+    },
+    {
+      "id": 4,
+      "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+      "source": "Jane Austen, Pride and Prejudice",
+      "length": 117
+    },
+    {
+      "id": 5,
+      "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+      "source": "Abraham Lincoln, Gettysburg Address",
+      "length": 176
+    },
+    {
+      "id": 6,
+      "text": "Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.",
+      "source": "Herman Melville, Moby-Dick",
+      "length": 227
+    },
+    {
+      "id": 7,
+      "text": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair.",
+      "source": "Charles Dickens, A Tale of Two Cities",
+      "length": 286
+    },
+    {
+      "id": 8,
+      "text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness. That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed.",
+      "source": "Declaration of Independence (1776)",
+      "length": 336
+    },
+    {
+      "id": 9,
+      "text": "To be, or not to be, that is the question: Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune, or to take arms against a sea of troubles, and by opposing end them. To die: to sleep; no more; and by a sleep to say we end the heart-ache and the thousand natural shocks that flesh is heir to, 'tis a consummation devoutly to be wish'd.",
+      "source": "William Shakespeare, Hamlet",
+      "length": 365
+    },
+    {
+      "id": 10,
+      "text": "Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood and looked down one as far as I could to where it bent in the undergrowth; then took the other, as just as fair, and having perhaps the better claim, because it was grassy and wanted wear; though as for that the passing there had worn them really about the same, and both that morning equally lay in leaves no step had trodden black. Oh, I kept the first for another day! Yet knowing how way leads on to way, I doubted if I should ever come back. I shall be telling this with a sigh somewhere ages and ages hence: Two roads diverged in a wood, and I took the one less traveled by, and that has made all the difference.",
+      "source": "Robert Frost, The Road Not Taken (1915)",
+      "length": 717
+    }
+  ]
+}

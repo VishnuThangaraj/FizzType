@@ -1,0 +1,9 @@
+packages:
+  - shared
+  - client
+  - server
+
+allowBuilds:
+  esbuild: true
+  bcrypt: true
+  mongodb-memory-server: true

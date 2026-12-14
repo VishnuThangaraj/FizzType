@@ -11,7 +11,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { appVersion } from "../../../../config/app-config";
 import { useTheme } from "../../../context";
-import { useState, useEffect } from "react";
+import useTyping from "../../../../modules/typing/hooks/use-typing";
+import { useState } from "react";
 import ContactModal from "../../ui/modal/ContactModal";
 import SupportModal from "../../ui/modal/SupportModal";
 import ChangeLogsModal from "../../ui/modal/ChangeLogsModal";
@@ -21,28 +22,13 @@ const Footer = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { themeName, accent, primary, tertiary } = useTheme();
+  const { config } = useTyping();
 
   const [openTheme, setOpenTheme] = useState(false);
   const [openSupport, setOpenSupport] = useState(false);
   const [openContact, setOpenContact] = useState(false);
   const [openVersion, setOpenVersion] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        e.shiftKey &&
-        e.key.toLowerCase() === "p"
-      ) {
-        e.preventDefault();
-        setOpenTheme((prev) => !prev);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const getItemColor = (isActive: boolean, isHovered: boolean) => {
     if (isActive) return accent;
@@ -52,7 +38,7 @@ const Footer = () => {
 
   return (
     <div className="flex flex-col w-full gap-5 text-sm">
-      <FooterKeys />
+      {config.showKeyTips && <FooterKeys />}
       <div className="flex justify-between items-center">
         {/* Footer Left */}
         <div className="flex justify-between gap-5">

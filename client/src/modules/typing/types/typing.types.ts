@@ -1,5 +1,14 @@
-export type TypingModes = "time" | "words" | "quote" | "zen" | "custom";
+import type {
+  Config,
+  Difficulty,
+  EventLog,
+  PartialConfig,
+  Mode as SharedTypingModes,
+} from "@fizztype/shared";
+import type { QuoteAsset } from "../engine/words-generator";
+import type { FailReason } from "../engine/typing-engine";
 
+export type TypingModes = SharedTypingModes;
 export type FilterGroup = "punctuation" | "numbers" | "none";
 
 export interface TypingCount {
@@ -25,11 +34,27 @@ export interface TypingResultData {
     missed: number;
   };
   consistency: number;
+  keyConsistency?: number;
   time: number;
   testType: {
     mode: TypingModes;
-    amount: number;
+    amount: number | string;
     language: string;
+    punctuation?: boolean;
+    numbers?: boolean;
+    difficulty?: Difficulty;
+    funbox?: string[];
+    blindMode?: boolean;
+    bailedOut?: boolean;
   };
   history: SecondHistoryItem[];
+  eventLog?: EventLog;
+  missedWords?: string[];
+  checkStatus?: "ok" | "tooShort" | "failed";
+  failReason?: FailReason;
+  quoteMeta?: QuoteAsset;
+  isPb?: boolean;
 }
+
+export type UpdateTestConfigFn = (patch: PartialConfig) => void;
+export type { Config };

@@ -1,0 +1,21 @@
+export const SHARED_VERSION = "0.1.0";
+
+export * from "./api/errors.js";
+export * from "./api/contracts.js";
+export * from "./schemas/shared.js";
+export * from "./schemas/config.js";
+export * from "./schemas/result.js";
+export * from "./schemas/user.js";
+export * from "./schemas/quote.js";
+export * from "./schemas/leaderboard.js";
+export * from "./schemas/connection.js";
+export * from "./schemas/ape-key.js";
+export * from "./schemas/public.js";
+export * from "./scoring/numbers.js";
+export * from "./scoring/chars.js";
+export * from "./scoring/event-log.js";
+export * from "./scoring/stats.js";
+export * from "./typing/languages.js";
+export * from "./typing/punctuation.js";
+export * from "./typing/funbox.js";
+export * from "./typing/layouts.js";

@@ -1,0 +1,16 @@
+{
+  "name": "french",
+  "orderedByFrequency": true,
+  "words": [
+    "de", "la", "le", "et", "les", "des", "en", "un", "du", "une",
+    "que", "est", "pour", "qui", "dans", "a", "par", "plus", "pas", "au",
+    "sur", "ne", "se", "ce", "il", "sont", "avec", "ou", "nous", "vous",
+    "mais", "comme", "tout", "elle", "si", "bien", "leur", "sans", "fait", "meme",
+    "temps", "jour", "monde", "homme", "vie", "main", "ville", "pays", "chose", "part",
+    "maison", "livre", "mot", "terre", "eau", "nuit", "matin", "chemin", "place", "moment",
+    "grand", "petit", "nouveau", "premier", "bon", "jeune", "autre", "voir", "faire", "dire",
+    "aller", "prendre", "donner", "savoir", "venir", "pouvoir", "vouloir", "devoir", "trouver", "parler",
+    "mettre", "passer", "rester", "tenir", "porter", "suivre", "aimer", "croire", "penser", "vivre",
+    "toujours", "encore", "jamais", "alors", "avant", "apres", "sous", "entre", "vers", "chez"
+  ]
+}

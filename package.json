@@ -1,0 +1,14 @@
+{
+  "name": "fizztype",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter client --filter server dev",
+    "build": "pnpm --filter @fizztype/shared build && pnpm --filter client build && pnpm --filter server build",
+    "typecheck": "pnpm --filter @fizztype/shared build && pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @fizztype/shared build && pnpm -r test",
+    "test:e2e": "pnpm --filter client test:e2e"
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faCheck, faStar as faStarSolid } from "@fortawesome/free-solid-svg-icons";
+import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons";
 import { useTheme } from "../../../context";
 import type { Theme } from "../../../context/theme.types";
 
@@ -10,6 +11,11 @@ interface ThemeSwitchModalProps {
 }
 
 const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
+  if (!open) return null;
+  return <ThemeSwitchModalContent onClose={onClose} />;
+};
+
+const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
   const {
     themeId,
     accent,
@@ -19,71 +25,59 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
     background,
     availableThemes,
     themes,
+    favThemes,
     setTheme,
     previewTheme,
+    toggleFavoriteTheme,
   } = useTheme();
 
+  const [originalThemeId] = useState<string>(themeId);
   const [search, setSearch] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(() => {
+    const idx = availableThemes.findIndex((t) => t.id === themeId);
+    return idx >= 0 ? idx : 0;
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Track the theme that was active when modal was opened
-  const originalThemeIdRef = useRef<string>(themeId);
   const isAppliedRef = useRef(false);
 
-  // Filter themes based on search input
+  // Filter themes based on search input (favorites listed first)
   const filteredThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return availableThemes;
-    return availableThemes.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.id.toLowerCase().includes(q)
-    );
-  }, [availableThemes, search]);
+    const matched = !q
+      ? availableThemes
+      : availableThemes.filter(
+          (t) =>
+            t.name.toLowerCase().includes(q) ||
+            t.id.toLowerCase().includes(q),
+        );
+    return [...matched].sort((a, b) => {
+      const aFav = favThemes.includes(a.id) ? 0 : 1;
+      const bFav = favThemes.includes(b.id) ? 0 : 1;
+      if (aFav !== bFav) return aFav - bFav;
+      return a.name.localeCompare(b.name);
+    });
+  }, [availableThemes, favThemes, search]);
 
-  // When modal opens, save the active theme and auto-focus input
+  const safeSelectedIndex =
+    filteredThemes.length === 0
+      ? 0
+      : Math.min(selectedIndex, filteredThemes.length - 1);
+
+  // Focus search input on mount & revert preview on unmount if not applied
   useEffect(() => {
-    if (open) {
-      originalThemeIdRef.current = themeId;
-      isAppliedRef.current = false;
-      setSearch("");
+    const focusTimer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
 
-      // Select currently active theme if found in filtered list
-      const idx = availableThemes.findIndex((t) => t.id === themeId);
-      setSelectedIndex(idx >= 0 ? idx : 0);
-
-      // Focus search input
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-    } else {
-      // Revert if modal closed without applying
-      if (!isAppliedRef.current) {
-        previewTheme(null);
-      }
-    }
-  }, [open, themeId, availableThemes, previewTheme]);
-
-  // Clean up on unmount
-  useEffect(() => {
     return () => {
+      clearTimeout(focusTimer);
       if (!isAppliedRef.current) {
         previewTheme(null);
       }
     };
   }, [previewTheme]);
-
-  // Keep selectedIndex within bounds when search changes
-  useEffect(() => {
-    setSelectedIndex((prev) => {
-      if (filteredThemes.length === 0) return 0;
-      if (prev >= filteredThemes.length) return 0;
-      return prev;
-    });
-  }, [filteredThemes]);
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -97,20 +91,20 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      const nextIndex = (selectedIndex + 1) % filteredThemes.length;
+      const nextIndex = (safeSelectedIndex + 1) % filteredThemes.length;
       setSelectedIndex(nextIndex);
       previewTheme(filteredThemes[nextIndex].id);
       itemRefs.current[nextIndex]?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       const prevIndex =
-        (selectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
+        (safeSelectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
       setSelectedIndex(prevIndex);
       previewTheme(filteredThemes[prevIndex].id);
       itemRefs.current[prevIndex]?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const selected = filteredThemes[selectedIndex];
+      const selected = filteredThemes[safeSelectedIndex];
       if (selected) {
         handleApply(selected);
       }
@@ -137,14 +131,16 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
     previewTheme(theme.id);
   };
 
-  if (!open) return null;
-
   return (
     <div
+      data-modal-open="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 transition-opacity duration-200"
       onClick={handleClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Theme selector"
         className="relative w-full max-w-xl rounded-2xl p-5 shadow-2xl flex flex-col gap-3 border-4 select-none font-mono"
         style={{
           backgroundColor: background,
@@ -168,7 +164,10 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
             type="text"
             placeholder="Theme..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setSelectedIndex(0);
+            }}
             onKeyDown={(e) => {
               e.stopPropagation();
               handleKeyDown(e);
@@ -198,12 +197,12 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
             </div>
           ) : (
             filteredThemes.map((theme, index) => {
-              const isHighlighted = index === selectedIndex;
+              const isHighlighted = index === safeSelectedIndex;
               const activeSelectedTheme =
-                themes[themeId] || themes[originalThemeIdRef.current];
+                themes[themeId] || themes[originalThemeId];
               const isSelected =
                 theme.id === themeId ||
-                theme.id === originalThemeIdRef.current ||
+                theme.id === originalThemeId ||
                 (activeSelectedTheme &&
                   theme.name.toLowerCase() ===
                     activeSelectedTheme.name.toLowerCase());
@@ -252,29 +251,62 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
                     </span>
                   </div>
 
-                  {/* Right: Color Preview Capsule */}
-                  <div
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 border transition-transform"
-                    style={{
-                      backgroundColor: theme.background,
-                      borderColor: `${theme.primary}40`,
-                    }}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.accent }}
-                      title="accent"
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.primary }}
-                      title="primary"
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.tertiary }}
-                      title="tertiary"
-                    />
+                  {/* Right: Color Preview Capsule + Favorite Toggle */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-transform"
+                      style={{
+                        backgroundColor: theme.background,
+                        borderColor: `${theme.primary}40`,
+                      }}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.accent }}
+                        title="accent"
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.primary }}
+                        title="primary"
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.tertiary }}
+                        title="tertiary"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={
+                        favThemes.includes(theme.id)
+                          ? `Remove ${theme.name} from favorites`
+                          : `Add ${theme.name} to favorites`
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavoriteTheme(theme.id);
+                      }}
+                      className="p-1 cursor-pointer transition-opacity hover:opacity-100"
+                      style={{
+                        color: favThemes.includes(theme.id)
+                          ? isHighlighted
+                            ? background
+                            : accent
+                          : isHighlighted
+                            ? background
+                            : primary,
+                      }}
+                    >
+                      <FontAwesomeIcon
+                        icon={
+                          favThemes.includes(theme.id)
+                            ? faStarSolid
+                            : faStarRegular
+                        }
+                        className="text-xs"
+                      />
+                    </button>
                   </div>
                 </div>
               );

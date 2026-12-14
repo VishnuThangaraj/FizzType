@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-mono: "Roboto Mono", monospace;
+  --font-mono: var(--font-typing, "Roboto Mono", monospace);
   --color-theme-bg: var(--bg-color);
+  --color-theme-main: var(--main-color);
+  --color-theme-caret: var(--caret-color);
+  --color-theme-sub: var(--sub-color);
+  --color-theme-sub-alt: var(--sub-alt-color);
+  --color-theme-text: var(--text-color);
+  --color-theme-error: var(--error-color);
+  --color-theme-error-extra: var(--error-extra-color);
   --color-theme-primary: var(--primary-color);
   --color-theme-secondary: var(--secondary-color);
   --color-theme-tertiary: var(--tertiary-color);

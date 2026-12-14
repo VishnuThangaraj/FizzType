@@ -1,0 +1,16 @@
+{
+  "name": "code_javascript",
+  "orderedByFrequency": false,
+  "words": [
+    "const", "let", "var", "function", "return", "async", "await", "export", "import", "default",
+    "class", "extends", "constructor", "super", "this", "new", "typeof", "instanceof", "void", "delete",
+    "if", "else", "switch", "case", "break", "continue", "for", "while", "do", "try",
+    "catch", "finally", "throw", "yield", "true", "false", "null", "undefined", "NaN", "Infinity",
+    "Promise", "Array", "Object", "Map", "Set", "WeakMap", "Symbol", "Proxy", "Reflect", "Error",
+    "JSON.parse", "JSON.stringify", "Object.keys", "Object.entries", "Array.from", "Math.max", "Math.min",
+    "console.log", "setTimeout", "clearTimeout", "requestAnimationFrame", "fetch", "Response", "Headers",
+    "addEventListener", "removeEventListener", "querySelector", "createElement", "localStorage",
+    "filter", "map", "reduce", "forEach", "find", "some", "every", "includes", "slice", "splice",
+    "push", "pop", "shift", "unshift", "join", "split", "trim", "replace", "startsWith", "endsWith"
+  ]
+}
