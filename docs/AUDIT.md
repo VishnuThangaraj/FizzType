@@ -8,6 +8,8 @@
 
 ## Executive Summary (Worst Problems)
 
+> **Phase 2 Progress Note:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-026`, `AUD-027`, `AUD-028`, `AUD-031`, and `AUD-032` have been **CLOSED** on branch `feat/parity-build` (`AUD-025` partially closed: stub replaced by hardened Express base + healthcheck; DB/logging/validation/routes follow in Phase 3+). See `docs/PROGRESS.md`.
+
 FizzType is currently an early client-side prototype (15/30/60/120s English typing test + result view + theme modal + legal pages) paired with a 12-line Express server stub. **It cannot serve as a production typing platform or Monkeytype replica without foundational work across both layers:**
 
 1. **Broken Scoring & Typing Engine (`AUD-001` – `AUD-007`):** `charStats.correct` is incremented per keystroke and never decremented on `Backspace`, and wrong words still award partial WPM (`use-typing-keypress.ts:75-109, 127`). Repeatedly typing and backspacing inflates WPM and accuracy indefinitely. Consistency uses a linear `1 - stdDev/mean` formula instead of Monkeytype's `kogasa` sigmoid (`TypingScreen.tsx:163-178`). Keypresses are forced lowercase (`e.key.toLowerCase()`), symbols outside a narrow regex are dropped, and `Ctrl`/`Cmd` shortcuts inject characters into the test (`use-typing-keypress.ts:157-160`).
