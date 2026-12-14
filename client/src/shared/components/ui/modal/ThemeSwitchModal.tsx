@@ -10,6 +10,11 @@ interface ThemeSwitchModalProps {
 }
 
 const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
+  if (!open) return null;
+  return <ThemeSwitchModalContent onClose={onClose} />;
+};
+
+const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
   const {
     themeId,
     accent,
@@ -23,14 +28,15 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
     previewTheme,
   } = useTheme();
 
+  const [originalThemeId] = useState<string>(themeId);
   const [search, setSearch] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(() => {
+    const idx = availableThemes.findIndex((t) => t.id === themeId);
+    return idx >= 0 ? idx : 0;
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Track the theme that was active when modal was opened
-  const originalThemeIdRef = useRef<string>(themeId);
   const isAppliedRef = useRef(false);
 
   // Filter themes based on search input
@@ -44,46 +50,24 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
     );
   }, [availableThemes, search]);
 
-  // When modal opens, save the active theme and auto-focus input
+  const safeSelectedIndex =
+    filteredThemes.length === 0
+      ? 0
+      : Math.min(selectedIndex, filteredThemes.length - 1);
+
+  // Focus search input on mount & revert preview on unmount if not applied
   useEffect(() => {
-    if (open) {
-      originalThemeIdRef.current = themeId;
-      isAppliedRef.current = false;
-      setSearch("");
+    const focusTimer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
 
-      // Select currently active theme if found in filtered list
-      const idx = availableThemes.findIndex((t) => t.id === themeId);
-      setSelectedIndex(idx >= 0 ? idx : 0);
-
-      // Focus search input
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-    } else {
-      // Revert if modal closed without applying
-      if (!isAppliedRef.current) {
-        previewTheme(null);
-      }
-    }
-  }, [open, themeId, availableThemes, previewTheme]);
-
-  // Clean up on unmount
-  useEffect(() => {
     return () => {
+      clearTimeout(focusTimer);
       if (!isAppliedRef.current) {
         previewTheme(null);
       }
     };
   }, [previewTheme]);
-
-  // Keep selectedIndex within bounds when search changes
-  useEffect(() => {
-    setSelectedIndex((prev) => {
-      if (filteredThemes.length === 0) return 0;
-      if (prev >= filteredThemes.length) return 0;
-      return prev;
-    });
-  }, [filteredThemes]);
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -97,20 +81,20 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      const nextIndex = (selectedIndex + 1) % filteredThemes.length;
+      const nextIndex = (safeSelectedIndex + 1) % filteredThemes.length;
       setSelectedIndex(nextIndex);
       previewTheme(filteredThemes[nextIndex].id);
       itemRefs.current[nextIndex]?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       const prevIndex =
-        (selectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
+        (safeSelectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
       setSelectedIndex(prevIndex);
       previewTheme(filteredThemes[prevIndex].id);
       itemRefs.current[prevIndex]?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const selected = filteredThemes[selectedIndex];
+      const selected = filteredThemes[safeSelectedIndex];
       if (selected) {
         handleApply(selected);
       }
@@ -136,8 +120,6 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
     setSelectedIndex(index);
     previewTheme(theme.id);
   };
-
-  if (!open) return null;
 
   return (
     <div
@@ -168,7 +150,10 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
             type="text"
             placeholder="Theme..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setSelectedIndex(0);
+            }}
             onKeyDown={(e) => {
               e.stopPropagation();
               handleKeyDown(e);
@@ -198,12 +183,12 @@ const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
             </div>
           ) : (
             filteredThemes.map((theme, index) => {
-              const isHighlighted = index === selectedIndex;
+              const isHighlighted = index === safeSelectedIndex;
               const activeSelectedTheme =
-                themes[themeId] || themes[originalThemeIdRef.current];
+                themes[themeId] || themes[originalThemeId];
               const isSelected =
                 theme.id === themeId ||
-                theme.id === originalThemeIdRef.current ||
+                theme.id === originalThemeId ||
                 (activeSelectedTheme &&
                   theme.name.toLowerCase() ===
                     activeSelectedTheme.name.toLowerCase());

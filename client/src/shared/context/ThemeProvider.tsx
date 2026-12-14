@@ -97,7 +97,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       background: currentTheme.background,
       primary: currentTheme.primary,
       secondary: currentTheme.secondary,
-      seconday: currentTheme.secondary,
       tertiary: currentTheme.tertiary,
       accent: currentTheme.accent,
       invalid: currentTheme.invalid,
