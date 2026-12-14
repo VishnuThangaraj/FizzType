@@ -9,7 +9,7 @@ interface ThemeSwitchModalProps {
   onClose: () => void;
 }
 
-const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
+const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
   const {
     themeId,
     accent,
@@ -23,47 +23,102 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
     previewTheme,
   } = useTheme();
 
-  const [originalThemeId] = useState<string>(themeId);
   const [search, setSearch] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(() => {
-    const idx = availableThemes.findIndex((t) => t.id === themeId);
-    return idx >= 0 ? idx : 0;
-  });
-
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Track the theme that was active when modal was opened
+  const originalThemeIdRef = useRef<string>(themeId);
   const isAppliedRef = useRef(false);
 
+  // Filter themes based on search input
   const filteredThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return availableThemes;
     return availableThemes.filter(
       (t) =>
         t.name.toLowerCase().includes(q) ||
-        t.id.toLowerCase().includes(q),
+        t.id.toLowerCase().includes(q)
     );
   }, [availableThemes, search]);
 
-  const safeSelectedIndex =
-    filteredThemes.length === 0
-      ? 0
-      : selectedIndex >= filteredThemes.length
-        ? 0
-        : selectedIndex;
-
+  // When modal opens, save the active theme and auto-focus input
   useEffect(() => {
-    const focusTimer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
+    if (open) {
+      originalThemeIdRef.current = themeId;
+      isAppliedRef.current = false;
+      setSearch("");
 
+      // Select currently active theme if found in filtered list
+      const idx = availableThemes.findIndex((t) => t.id === themeId);
+      setSelectedIndex(idx >= 0 ? idx : 0);
+
+      // Focus search input
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 50);
+    } else {
+      // Revert if modal closed without applying
+      if (!isAppliedRef.current) {
+        previewTheme(null);
+      }
+    }
+  }, [open, themeId, availableThemes, previewTheme]);
+
+  // Clean up on unmount
+  useEffect(() => {
     return () => {
-      clearTimeout(focusTimer);
       if (!isAppliedRef.current) {
         previewTheme(null);
       }
     };
   }, [previewTheme]);
+
+  // Keep selectedIndex within bounds when search changes
+  useEffect(() => {
+    setSelectedIndex((prev) => {
+      if (filteredThemes.length === 0) return 0;
+      if (prev >= filteredThemes.length) return 0;
+      return prev;
+    });
+  }, [filteredThemes]);
+
+  // Handle keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (filteredThemes.length === 0) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      }
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const nextIndex = (selectedIndex + 1) % filteredThemes.length;
+      setSelectedIndex(nextIndex);
+      previewTheme(filteredThemes[nextIndex].id);
+      itemRefs.current[nextIndex]?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prevIndex =
+        (selectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
+      setSelectedIndex(prevIndex);
+      previewTheme(filteredThemes[prevIndex].id);
+      itemRefs.current[prevIndex]?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const selected = filteredThemes[selectedIndex];
+      if (selected) {
+        handleApply(selected);
+      }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      handleClose();
+    }
+  };
 
   const handleApply = (theme: Theme) => {
     isAppliedRef.current = true;
@@ -77,44 +132,12 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
     onClose();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (filteredThemes.length === 0) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        handleClose();
-      }
-      return;
-    }
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      const nextIndex = (safeSelectedIndex + 1) % filteredThemes.length;
-      setSelectedIndex(nextIndex);
-      previewTheme(filteredThemes[nextIndex].id);
-      itemRefs.current[nextIndex]?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      const prevIndex =
-        (safeSelectedIndex - 1 + filteredThemes.length) % filteredThemes.length;
-      setSelectedIndex(prevIndex);
-      previewTheme(filteredThemes[prevIndex].id);
-      itemRefs.current[prevIndex]?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const selected = filteredThemes[safeSelectedIndex];
-      if (selected) {
-        handleApply(selected);
-      }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      handleClose();
-    }
-  };
-
   const handleHoverTheme = (theme: Theme, index: number) => {
     setSelectedIndex(index);
     previewTheme(theme.id);
   };
+
+  if (!open) return null;
 
   return (
     <div
@@ -175,12 +198,12 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
             </div>
           ) : (
             filteredThemes.map((theme, index) => {
-              const isHighlighted = index === safeSelectedIndex;
+              const isHighlighted = index === selectedIndex;
               const activeSelectedTheme =
-                themes[themeId] || themes[originalThemeId];
+                themes[themeId] || themes[originalThemeIdRef.current];
               const isSelected =
                 theme.id === themeId ||
-                theme.id === originalThemeId ||
+                theme.id === originalThemeIdRef.current ||
                 (activeSelectedTheme &&
                   theme.name.toLowerCase() ===
                     activeSelectedTheme.name.toLowerCase());
@@ -220,8 +243,8 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
                         color: isHighlighted
                           ? background
                           : isSelected
-                            ? tertiary
-                            : primary,
+                          ? tertiary
+                          : primary,
                         fontWeight: isHighlighted ? 600 : 400,
                       }}
                     >
@@ -282,11 +305,6 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
       </div>
     </div>
   );
-};
-
-const ThemeSwitchModal = ({ open, onClose }: ThemeSwitchModalProps) => {
-  if (!open) return null;
-  return <ThemeSwitchModalContent onClose={onClose} />;
 };
 
 export default ThemeSwitchModal;

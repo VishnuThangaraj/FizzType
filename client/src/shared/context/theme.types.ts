@@ -2,6 +2,7 @@ export interface ThemeColors {
   background: string;
   primary: string;
   secondary: string;
+  seconday?: string; // alias to prevent errors from typos
   tertiary: string;
   accent: string;
   invalid: string;
@@ -13,6 +14,7 @@ export interface Theme {
   background: string;
   primary: string;
   secondary: string;
+  seconday?: string; // alias to prevent errors from typos
   tertiary: string;
   accent: string;
   invalid: string;
@@ -25,6 +27,7 @@ export interface ThemeContextType {
   background: string;
   primary: string;
   secondary: string;
+  seconday: string;
   tertiary: string;
   accent: string;
   invalid: string;

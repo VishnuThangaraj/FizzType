@@ -9,6 +9,7 @@ export const ThemeContext = createContext<ThemeContextType>({
   background: defaultTheme.background,
   primary: defaultTheme.primary,
   secondary: defaultTheme.secondary,
+  seconday: defaultTheme.secondary,
   tertiary: defaultTheme.tertiary,
   accent: defaultTheme.accent,
   invalid: defaultTheme.invalid,

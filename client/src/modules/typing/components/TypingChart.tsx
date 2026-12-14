@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState, useRef, useMemo } from "react";
 import type { SecondHistoryItem } from "../types/typing.types";
 import { useTheme } from "../../../shared/context";
 
@@ -37,23 +37,10 @@ const generateSmoothPath = (points: { x: number; y: number }[]): string => {
 const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
   const { accent, primary, tertiary, invalid, background } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(500);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(
     null,
   );
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    setContainerWidth(el.clientWidth || 500);
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) setContainerWidth(width);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // SVG dimensions & margins
   const svgWidth = 850;
@@ -387,7 +374,7 @@ const TypingChart = ({ history, duration, avgWpm }: TypingChartProps) => {
           style={{
             left: `${Math.min(
               tooltipPos.x + 12,
-              containerWidth - 130,
+              (containerRef.current?.clientWidth || 500) - 130,
             )}px`,
             top: `${Math.max(10, tooltipPos.y - 70)}px`,
             backgroundColor: background,

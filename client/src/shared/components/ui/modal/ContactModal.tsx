@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEnvelope,
@@ -30,13 +30,6 @@ const ContactModal = ({ open, onClose }: ContactModalProps) => {
   const { accent, primary, tertiary, secondary, background } = useTheme();
   const [copied, setCopied] = useState(false);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -53,14 +46,9 @@ const ContactModal = ({ open, onClose }: ContactModalProps) => {
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard
-      ?.writeText(developerEmail)
-      .then(() => {
-        setCopied(true);
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
-      })
-      .catch(() => {});
+    navigator.clipboard.writeText(developerEmail);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (!open) return null;
