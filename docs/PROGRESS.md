@@ -1,9 +1,16 @@
 # FizzType Implementation Progress (`docs/PROGRESS.md`)
 
 **Branch:** `feat/parity-build`  
-**Current Status:** Phase 3 Complete — Awaiting user approval for Phase 4
+**Current Status:** Phase 4 Complete — Awaiting user approval for Phase 5
 
 ## Completed Phases
+
+### Phase 4 — Typing Engine & Scoring (Fully Unit Tested)
+- `P4-T01`: Implemented pure scoring & event-log engine in `shared/src/scoring/` (`numbers.ts`, `chars.ts`, `event-log.ts`, `stats.ts`) with hand-calculated tests (`scoring.spec.ts`: WPM, raw WPM, accuracy, `kogasa` consistency, backspace-spam immunity, `zen` mode, speed unit conversions).
+- `P4-T02`: Built client `TypingEngine` state machine (`typing-engine.ts`) and `MonotonicTimer` (`timer.ts`) anchored to `performance.now()`, supporting all 5 modes, case/Unicode preservation, `freedomMode`, `confidenceMode`, `stopOnError`, `deleteOnError`, `strictSpace`, `quickEnd`, `expert`/`master` difficulty, and IME composition.
+- `P4-T03`: Created clean-room wordlists (`client/public/wordlists/{english,english_1k,english_5k,spanish,french,german,code_*}.json`), public-domain quotes (`client/public/quotes/english.json`), `shared/src/typing/{languages,punctuation}.ts`, `words-generator.ts`, and `docs/ASSETS_LICENSES.md` (`sample-words.data.ts` retained temporarily until `P5-T01` UI swap so app stays runnable).
+- `P4-T04`: Implemented 27 funbox specs, compatibility checks, word transforms (`shared/src/typing/funbox.ts`), visual/visibility hooks (`funbox-effects.ts`), and `minWpm`/`minAcc`/`minBurst` engine failure validators.
+- **Engine Audit Progress:** `AUD-001`–`AUD-005` & `AUD-009` resolved in `@fizztype/shared` & `client/engine/` (UI wiring follows in Phase 5).
 
 ### Phase 3 — Shared Types, API Contract, Data Models & Error Handling
 - `P3-T01`: Defined `@fizztype/shared` Zod v4 schemas (`Config`, `PartialConfig`, `DEFAULT_CONFIG`, `Result`, `User`, `Quote`, `Leaderboard`, `Connection`, `ApeKey`, `Public`) and API contracts/error types (`API_ROUTES`, `ApiResponse`, `ApiErrorResponse`).

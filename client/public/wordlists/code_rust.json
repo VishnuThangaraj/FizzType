@@ -1,0 +1,13 @@
+{
+  "name": "code_rust",
+  "orderedByFrequency": false,
+  "words": [
+    "fn", "let", "mut", "const", "static", "pub", "mod", "use", "crate", "super",
+    "struct", "enum", "trait", "impl", "for", "where", "type", "match", "if", "else",
+    "loop", "while", "break", "continue", "return", "async", "await", "move", "ref", "unsafe",
+    "Option", "Some", "None", "Result", "Ok", "Err", "Vec", "String", "str", "Box",
+    "Rc", "Arc", "Mutex", "RwLock", "HashMap", "HashSet", "BTreeMap", "Clone", "Copy", "Debug",
+    "Default", "Send", "Sync", "Iterator", "IntoIterator", "From", "Into", "TryFrom", "Display",
+    "unwrap", "expect", "map", "and_then", "unwrap_or", "collect", "iter", "into_iter", "println", "derive"
+  ]
+}

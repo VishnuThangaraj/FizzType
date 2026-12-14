@@ -1,0 +1,14 @@
+{
+  "name": "code_python",
+  "orderedByFrequency": false,
+  "words": [
+    "def", "return", "class", "self", "init", "async", "await", "import", "from", "as",
+    "if", "elif", "else", "for", "while", "break", "continue", "pass", "try", "except",
+    "finally", "raise", "with", "yield", "lambda", "global", "nonlocal", "assert", "del",
+    "True", "False", "None", "and", "or", "not", "in", "is", "len", "range",
+    "enumerate", "zip", "map", "filter", "sorted", "reversed", "sum", "min", "max", "abs",
+    "list", "dict", "set", "tuple", "str", "int", "float", "bool", "bytes", "isinstance",
+    "print", "open", "read", "write", "append", "extend", "items", "keys", "values", "get",
+    "dataclass", "typing", "Optional", "Union", "Callable", "Iterable", "asyncio", "pytest"
+  ]
+}

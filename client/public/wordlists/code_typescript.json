@@ -1,0 +1,14 @@
+{
+  "name": "code_typescript",
+  "orderedByFrequency": false,
+  "words": [
+    "type", "interface", "enum", "implements", "readonly", "private", "protected", "public", "abstract",
+    "declare", "namespace", "module", "as", "is", "keyof", "infer", "extends", "never", "unknown",
+    "any", "string", "number", "boolean", "symbol", "bigint", "object", "void", "undefined", "null",
+    "Record", "Partial", "Required", "Readonly", "Pick", "Omit", "Exclude", "Extract", "NonNullable",
+    "ReturnType", "Parameters", "InstanceType", "Awaited", "Promise", "Array", "ReadonlyArray",
+    "satisfies", "const", "let", "function", "return", "async", "await", "export", "import",
+    "class", "constructor", "generic", "tuple", "union", "intersection", "narrowing", "asserts",
+    "z.object", "z.string", "z.number", "z.boolean", "z.array", "z.infer", "safeParse", "strict"
+  ]
+}
