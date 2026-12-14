@@ -9,6 +9,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(6969),
   CLIENT_ORIGIN: z.string().url().default("http://localhost:5153"),
   MONGO_URI: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  SKIP_DB: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).optional()),
   REDIS_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   JWT_ACCESS_SECRET: z.preprocess(
     emptyToUndefined,

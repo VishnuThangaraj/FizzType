@@ -8,7 +8,7 @@
 
 ## Executive Summary (Worst Problems)
 
-> **Phase 2 Progress Note:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-026`, `AUD-027`, `AUD-028`, `AUD-031`, and `AUD-032` have been **CLOSED** on branch `feat/parity-build` (`AUD-025` partially closed: stub replaced by hardened Express base + healthcheck; DB/logging/validation/routes follow in Phase 3+). See `docs/PROGRESS.md`.
+> **Phase 3 Progress Note:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-025`, `AUD-026`, `AUD-027`, `AUD-028`, `AUD-031`, and `AUD-032` have been **CLOSED** on branch `feat/parity-build` (`server` core Express app, redacted Pino logging, validation, error handling, rate limiting, and all 13 Mongoose models are complete; domain auth/result/leaderboard endpoints follow in Phases 7–10). See `docs/PROGRESS.md`.
 
 FizzType is currently an early client-side prototype (15/30/60/120s English typing test + result view + theme modal + legal pages) paired with a 12-line Express server stub. **It cannot serve as a production typing platform or Monkeytype replica without foundational work across both layers:**
 

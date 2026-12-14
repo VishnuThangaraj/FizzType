@@ -116,7 +116,7 @@
 
 | Feature / Sub-feature | Status | Verification | Audit IDs | Notes |
 |---|---|---|---|---|
-| **Core Express server, env config, DB connection, logging, healthcheck** | Broken | Verified (repo: `backend/src/`) | `AUD-025`, `AUD-026`, `AUD-031` | 12-line stub logging `req` to stdout on `:6969`, no DB, vulnerable deps |
+| **Core Express server, env config, DB connection, logging, healthcheck** | Done | Verified (`server/src/app.ts`, `db.ts`, `models/`, `middleware/`) | `AUD-025`, `AUD-026`, `AUD-031` | Modular Express 5 app, Zod env, redacted Pino logger, MongoDB + 13 models, rate limiter, `/api/v1/health` |
 | **Auth & sessions** (register, login, Google OAuth, JWT/session verification, email verify, password reset) | Missing | Verified (repo: `backend/src/middlewares/auth.ts`) | `AUD-025` | Not implemented |
 | **Result submission, server-side validation & anti-cheat** | Missing | Verified (repo: `backend/src/api/controllers/result.ts`, `anticheat`) | `AUD-025` | Not implemented |
 | **Personal Bests (mode + tag PBs)** | Missing | Verified (repo: `backend/src/dal/user.ts`) | — | Not implemented |

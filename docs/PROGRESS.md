@@ -1,9 +1,16 @@
 # FizzType Implementation Progress (`docs/PROGRESS.md`)
 
 **Branch:** `feat/parity-build`  
-**Current Status:** Phase 2 Complete — Awaiting user approval for Phase 3
+**Current Status:** Phase 3 Complete — Awaiting user approval for Phase 4
 
 ## Completed Phases
+
+### Phase 3 — Shared Types, API Contract, Data Models & Error Handling
+- `P3-T01`: Defined `@fizztype/shared` Zod v4 schemas (`Config`, `PartialConfig`, `DEFAULT_CONFIG`, `Result`, `User`, `Quote`, `Leaderboard`, `Connection`, `ApeKey`, `Public`) and API contracts/error types (`API_ROUTES`, `ApiResponse`, `ApiErrorResponse`).
+- `P3-T02`: Implemented Pino redacted logger (`logger.ts`), `MemoryCacheAdapter` with `REDIS_URL` hook (`redis.ts`), `AppError` hierarchy (`app-error.ts`), `ok()` helper (`api-response.ts`), `requestIdMiddleware`, Zod `validate()` middleware, `errorMiddleware` (mapping `11000` -> `409`, `CastError` -> `400`, `SyntaxError` -> `400`, prod `500` masking), and `createRateLimiter()`.
+- `P3-T03`: Implemented MongoDB connection manager (`db.ts`) and all 13 Mongoose models (`User`, `Result`, `Config`, `Preset`, `Quote`, `QuoteRating`, `Report`, `Connection`, `InboxMessage`, `ApeKey`, `LeaderboardEntry`, `AnticheatLog`, `PublicStat`) with indexes and `select: false` secret fields.
+- `P3-T04`: Mounted `/api/v1` router (`routes/index.ts`), created idempotent DB seed (`server/src/scripts/seed.ts`), and built typed `apiClient` (`client/src/services/api-client.ts`) with single-flight 401 refresh retry.
+- **Closed Audit IDs:** `AUD-025` (Express core, redacted logging, DB, validation, error handling, rate limiters).
 
 ### Phase 0 — Discovery & Audit
 - Read all 65 non-dependency source, config, schema, and asset files.
