@@ -28,10 +28,12 @@ import {
 } from "../engine/funbox-effects";
 import useTyping from "../hooks/use-typing";
 import { usePaceCaret, resolvePaceWpm } from "../hooks/use-pace-caret";
+import { useTypingAudio } from "../hooks/use-typing-audio";
 import { Caret } from "./Caret";
 import { PaceCaret } from "./PaceCaret";
 import { CompositionDisplay } from "./CompositionDisplay";
 import { LiveStats } from "./LiveStats";
+import { TestKeymap } from "./TestKeymap";
 import { TestModesNotice } from "./TestModesNotice";
 import { Word } from "./Word";
 import { WordsInput } from "./WordsInput";
@@ -141,6 +143,10 @@ const TypingScreenInner = () => {
   const [isFocused, setIsFocused] = useState(true);
   const [isTypingActive, setIsTypingActive] = useState(false);
   const [tabArmed, setTabArmed] = useState(false);
+  const [activeKeyPress, setActiveKeyPress] = useState<{
+    code: string;
+    hasError: boolean;
+  } | null>(null);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -152,6 +158,7 @@ const TypingScreenInner = () => {
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tabArmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keyFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const engineRef = useRef<TypingEngine | null>(null);
   const quoteMetaRef = useRef<QuoteAsset | undefined>(undefined);
 
@@ -386,6 +393,7 @@ const TypingScreenInner = () => {
       if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
       if (typingPulseTimerRef.current) clearTimeout(typingPulseTimerRef.current);
       if (tabArmTimerRef.current) clearTimeout(tabArmTimerRef.current);
+      if (keyFlashTimerRef.current) clearTimeout(keyFlashTimerRef.current);
     };
   }, []);
 
@@ -491,6 +499,15 @@ const TypingScreenInner = () => {
     return snapshot.words;
   }, [config.mode, snapshot.typedWords, snapshot.words]);
 
+  const { handleKeyAudio } = useTypingAudio({
+    soundVolume: config.soundVolume,
+    playSoundOnClick: config.playSoundOnClick,
+    playSoundOnError: config.playSoundOnError,
+    playTimeWarning: config.playTimeWarning,
+    isRunning: snapshot.status === "running",
+    remainingSeconds: snapshot.remainingSeconds,
+  });
+
   const paceWpm = resolvePaceWpm(config.paceCaret, config.paceCaretCustomSpeed);
   const paceCursor = usePaceCaret({
     enabled: config.paceCaret !== "off" && config.mode !== "zen",
@@ -501,6 +518,9 @@ const TypingScreenInner = () => {
   });
 
   useLayoutEffect(() => {
+    void config.fontSize;
+    void config.fontFamily;
+    void config.maxLineWidth;
     const activeTyped = snapshot.typedWords[snapshot.activeWordIndex] ?? "";
     const activeWord = displayedWords[snapshot.activeWordIndex] ?? "";
 
@@ -562,6 +582,9 @@ const TypingScreenInner = () => {
     config.showAllLines,
     config.tapeMode,
     config.tapeMargin,
+    config.fontSize,
+    config.fontFamily,
+    config.maxLineWidth,
     positionCaretElement,
   ]);
 
@@ -598,6 +621,12 @@ const TypingScreenInner = () => {
   const activeWord = snapshot.activeWordIndex;
   const lastIndex = displayedWords.length - 1;
   const noQuit = isNoQuitActive(config.funbox, snapshot.status === "running");
+  const activeTargetWord = displayedWords[activeWord] ?? "";
+  const activeTypedWord = snapshot.typedWords[activeWord] ?? "";
+  const nextExpectedChar =
+    activeTypedWord.length >= activeTargetWord.length
+      ? " "
+      : activeTargetWord[activeTypedWord.length] ?? "";
 
   return (
     <div
@@ -651,24 +680,44 @@ const TypingScreenInner = () => {
         <WordsInput
           ref={inputRef}
           quickRestart={config.quickRestart}
+          layout={config.layout}
+          oppositeShiftMode={config.oppositeShiftMode}
           tabArmed={tabArmed}
           onTabKey={handleTabKey}
+          onPhysicalKeyPress={(code) => {
+            if (config.keymapMode !== "react") return;
+            setActiveKeyPress({ code, hasError: false });
+            if (keyFlashTimerRef.current) clearTimeout(keyFlashTimerRef.current);
+            keyFlashTimerRef.current = setTimeout(() => setActiveKeyPress(null), 160);
+          }}
           onRestart={handleRestartRequest}
           onBailOut={() => engineRef.current?.bailOut()}
           onInsertText={(text) => {
             markTypingPulse();
+            const expected = activeTargetWord[[...activeTypedWord].length];
+            const firstInserted = [...text][0];
+            const hasErr =
+              config.mode !== "zen" &&
+              firstInserted !== undefined &&
+              expected !== firstInserted;
+            handleKeyAudio(hasErr);
             engineRef.current?.insertText(text);
           }}
           onBackspace={() => {
             markTypingPulse();
+            handleKeyAudio(false);
             engineRef.current?.backspace();
           }}
           onDeleteWord={() => {
             markTypingPulse();
+            handleKeyAudio(false);
             engineRef.current?.deleteWordBackward();
           }}
           onSpace={() => {
             markTypingPulse();
+            const hasErr =
+              config.mode !== "zen" && activeTypedWord !== activeTargetWord;
+            handleKeyAudio(hasErr);
             engineRef.current?.space();
           }}
           onCompositionStart={() => {
@@ -708,6 +757,7 @@ const TypingScreenInner = () => {
           }`}
           style={{
             fontSize: `${config.fontSize}rem`,
+            fontFamily: 'var(--font-typing, "Roboto Mono", monospace)',
             lineHeight: 1.45,
             color: "var(--sub-color)",
           }}
@@ -773,6 +823,19 @@ const TypingScreenInner = () => {
       <CompositionDisplay
         text={snapshot.composingText}
         mode={config.compositionDisplay}
+      />
+
+      <TestKeymap
+        keymapMode={config.keymapMode}
+        keymapLayout={config.keymapLayout}
+        activeLayout={config.layout}
+        keymapStyle={config.keymapStyle}
+        keymapLegendStyle={config.keymapLegendStyle}
+        keymapShowTopRow={config.keymapShowTopRow}
+        keymapSize={config.keymapSize}
+        nextChar={nextExpectedChar}
+        activeKeyCode={activeKeyPress?.code ?? null}
+        activeKeyError={activeKeyPress?.hasError ?? false}
       />
 
       <div

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faCheck, faStar as faStarSolid } from "@fortawesome/free-solid-svg-icons";
+import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons";
 import { useTheme } from "../../../context";
 import type { Theme } from "../../../context/theme.types";
 
@@ -24,8 +25,10 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
     background,
     availableThemes,
     themes,
+    favThemes,
     setTheme,
     previewTheme,
+    toggleFavoriteTheme,
   } = useTheme();
 
   const [originalThemeId] = useState<string>(themeId);
@@ -39,16 +42,23 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const isAppliedRef = useRef(false);
 
-  // Filter themes based on search input
+  // Filter themes based on search input (favorites listed first)
   const filteredThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return availableThemes;
-    return availableThemes.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.id.toLowerCase().includes(q)
-    );
-  }, [availableThemes, search]);
+    const matched = !q
+      ? availableThemes
+      : availableThemes.filter(
+          (t) =>
+            t.name.toLowerCase().includes(q) ||
+            t.id.toLowerCase().includes(q),
+        );
+    return [...matched].sort((a, b) => {
+      const aFav = favThemes.includes(a.id) ? 0 : 1;
+      const bFav = favThemes.includes(b.id) ? 0 : 1;
+      if (aFav !== bFav) return aFav - bFav;
+      return a.name.localeCompare(b.name);
+    });
+  }, [availableThemes, favThemes, search]);
 
   const safeSelectedIndex =
     filteredThemes.length === 0
@@ -123,10 +133,14 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <div
+      data-modal-open="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 transition-opacity duration-200"
       onClick={handleClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Theme selector"
         className="relative w-full max-w-xl rounded-2xl p-5 shadow-2xl flex flex-col gap-3 border-4 select-none font-mono"
         style={{
           backgroundColor: background,
@@ -237,29 +251,62 @@ const ThemeSwitchModalContent = ({ onClose }: { onClose: () => void }) => {
                     </span>
                   </div>
 
-                  {/* Right: Color Preview Capsule */}
-                  <div
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 border transition-transform"
-                    style={{
-                      backgroundColor: theme.background,
-                      borderColor: `${theme.primary}40`,
-                    }}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.accent }}
-                      title="accent"
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.primary }}
-                      title="primary"
-                    />
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: theme.tertiary }}
-                      title="tertiary"
-                    />
+                  {/* Right: Color Preview Capsule + Favorite Toggle */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-transform"
+                      style={{
+                        backgroundColor: theme.background,
+                        borderColor: `${theme.primary}40`,
+                      }}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.accent }}
+                        title="accent"
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.primary }}
+                        title="primary"
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: theme.tertiary }}
+                        title="tertiary"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={
+                        favThemes.includes(theme.id)
+                          ? `Remove ${theme.name} from favorites`
+                          : `Add ${theme.name} to favorites`
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavoriteTheme(theme.id);
+                      }}
+                      className="p-1 cursor-pointer transition-opacity hover:opacity-100"
+                      style={{
+                        color: favThemes.includes(theme.id)
+                          ? isHighlighted
+                            ? background
+                            : accent
+                          : isHighlighted
+                            ? background
+                            : primary,
+                      }}
+                    >
+                      <FontAwesomeIcon
+                        icon={
+                          favThemes.includes(theme.id)
+                            ? faStarSolid
+                            : faStarRegular
+                        }
+                        className="text-xs"
+                      />
+                    </button>
                   </div>
                 </div>
               );

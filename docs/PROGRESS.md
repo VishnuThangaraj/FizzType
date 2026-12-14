@@ -1,9 +1,18 @@
 # FizzType Implementation Progress (`docs/PROGRESS.md`)
 
 **Branch:** `feat/parity-build`  
-**Current Status:** Phase 5 Complete — Awaiting user approval for Phase 6
+**Current Status:** Phase 6 Complete — Awaiting user approval for Phase 7
 
 ## Completed Phases
+
+### Phase 6 — Settings, Themes, Layouts, Sounds & Local Persistence
+- `P6-T01`: Implemented schema-validated `ConfigProvider` (`localStorage` `"fizztype_config"`, `importConfig`/`exportConfig`/`resetConfig`), integrated across `TypingProvider`, `CapsLockDetector`, `Footer`, and `TypingResult` (`ConfigProvider.spec.tsx`).
+- `P6-T02`: Replaced legacy `theme.constant.ts` with 10-token semantic `themes.ts` (32 preset themes, IDs === keys, non-inverted contrast, no duplicate `default` entry), added `favThemes` toggling, `autoSwitchTheme`, `randomTheme`, `customTheme` (+ `?customTheme=` URL sharing), `flipTestColors`, `colorfulMode`, and safe `customBackground` + CSS filters (`themes.spec.tsx`).
+- `P6-T03`: Added pre-paint anti-flash theme boot script in `client/index.html`, lazy Google Fonts loader `fonts.ts` (`--font-typing`), typography CSS sizing/line-width caret re-measurement, and `fonts.spec.ts`.
+- `P6-T04`: Added 9 keyboard layouts (`shared/src/typing/layouts.ts`), `layout-emulator.ts` (`oppositeShiftMode` hand-parity checking), `TestKeymap.tsx` (7 styles, legend modes, `react`/`next` key highlighting), and tests (`layout-emulator.spec.ts`, `TestKeymap.spec.tsx`).
+- `P6-T05`: Built clean-room Web Audio API synthesizer (`audio-synth.ts`: 26 click profiles, 4 error tones, time-warning chimes), `use-typing-audio.ts`, `TypingScreen` integration, and `audio-synth.spec.ts`.
+- `P6-T06`: Implemented full `/settings` page (`SettingsPage.tsx`, `QuickNav`, `SettingsSearch`, `SettingSection`, `SettingItem`, `CustomThemeEditor`, `ImportExportModal`, `ResetSettingsModal`, `settings-catalog.ts`) covering all 8 groups, search, preset grid, JSON import/export, reset confirmation, `SettingsPage.spec.tsx`, and `settings-flow.spec.ts` E2E.
+- **Closed Audit IDs:** `AUD-012`, `AUD-013`, `AUD-024`, `AUD-029` (plus full `Settings` route & persistence).
 
 ### Phase 5 — Test Page: Modes, Options, Caret, Result View & Command Line
 - `P5-T01`: Replaced `use-typing-keypress` and `sampleWords` with `TypingEngine`-backed `TypingScreen`, isolated `WordsInput` (`#wordsInput`, mobile `beforeinput`, IME `composition*`, `Tab > Enter` restart, no capture-phase shortcut blocking), `CompositionDisplay`, memoized `Word` components, smooth 3-line / show-all-lines / tape scroll, and `TypingArea.spec.tsx`.

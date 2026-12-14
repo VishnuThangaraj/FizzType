@@ -1,10 +1,9 @@
 import React, { useState, useCallback, useMemo, type ReactNode } from "react";
 import {
-  DEFAULT_CONFIG,
-  type Config,
   type CustomTextSettings,
   type PartialConfig,
 } from "@fizztype/shared";
+import { ConfigProvider, useConfig, useTheme } from "../../../shared/context";
 import type {
   FilterGroup,
   TypingModes,
@@ -24,8 +23,15 @@ const DEFAULT_CUSTOM_TEXT: CustomTextSettings = {
   pipeDelimiter: false,
 };
 
-export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
-  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
+export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => (
+  <ConfigProvider>
+    <TypingProviderInner>{children}</TypingProviderInner>
+  </ConfigProvider>
+);
+
+const TypingProviderInner: React.FC<TypingProviderProps> = ({ children }) => {
+  const { config, setConfig, updateConfig: updateSharedConfig } = useConfig();
+  const { applyRandomTheme } = useTheme();
   const [customText, setCustomText] = useState<CustomTextSettings>(DEFAULT_CUSTOM_TEXT);
   const [specificQuoteId, setSpecificQuoteId] = useState<number | null>(null);
   const [practiceWords, setPracticeWords] = useState<string[] | null>(null);
@@ -34,40 +40,49 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
   const [resultData, setResultData] = useState<TypingResultData | null>(null);
   const [restartNonce, setRestartNonce] = useState<number>(0);
 
-  const updateConfig = useCallback((patch: PartialConfig) => {
-    setIsTypingStarted(false);
-    setIsTestCompleted(false);
-    setResultData(null);
-    if (patch.mode && patch.mode !== "custom") {
+  const updateConfig = useCallback(
+    (patch: PartialConfig) => {
+      setIsTypingStarted(false);
+      setIsTestCompleted(false);
+      setResultData(null);
+      if (patch.mode && patch.mode !== "custom") {
+        setPracticeWords(null);
+      }
+      if (patch.mode && patch.mode !== "quote") {
+        setSpecificQuoteId(null);
+      }
+      updateSharedConfig(patch);
+    },
+    [updateSharedConfig],
+  );
+
+  const setDuration = useCallback<TypingContextType["setDuration"]>(
+    (value) => {
+      setIsTypingStarted(false);
+      setIsTestCompleted(false);
+      setResultData(null);
+      setConfig((prev) => {
+        const next = typeof value === "function" ? value(prev.time) : value;
+        return { ...prev, time: next };
+      });
+    },
+    [setConfig],
+  );
+
+  const setTypingMode = useCallback<TypingContextType["setTypingMode"]>(
+    (value) => {
       setPracticeWords(null);
-    }
-    if (patch.mode && patch.mode !== "quote") {
+      setIsTypingStarted(false);
+      setIsTestCompleted(false);
+      setResultData(null);
       setSpecificQuoteId(null);
-    }
-    setConfig((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const setDuration = useCallback<TypingContextType["setDuration"]>((value) => {
-    setIsTypingStarted(false);
-    setIsTestCompleted(false);
-    setResultData(null);
-    setConfig((prev) => {
-      const next = typeof value === "function" ? value(prev.time) : value;
-      return { ...prev, time: next };
-    });
-  }, []);
-
-  const setTypingMode = useCallback<TypingContextType["setTypingMode"]>((value) => {
-    setPracticeWords(null);
-    setIsTypingStarted(false);
-    setIsTestCompleted(false);
-    setResultData(null);
-    setSpecificQuoteId(null);
-    setConfig((prev) => {
-      const next: TypingModes = typeof value === "function" ? value(prev.mode) : value;
-      return { ...prev, mode: next };
-    });
-  }, []);
+      setConfig((prev) => {
+        const next: TypingModes = typeof value === "function" ? value(prev.mode) : value;
+        return { ...prev, mode: next };
+      });
+    },
+    [setConfig],
+  );
 
   const filterGroup = useMemo<FilterGroup[]>(() => {
     const active: FilterGroup[] = [];
@@ -91,7 +106,7 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
         numbers: next.includes("numbers"),
       };
     });
-  }, []);
+  }, [setConfig]);
 
   const toggleFilterGroup = useCallback((value: FilterGroup) => {
     setIsTypingStarted(false);
@@ -102,7 +117,7 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
       if (value === "numbers") return { ...prev, numbers: !prev.numbers };
       return prev;
     });
-  }, []);
+  }, [setConfig]);
 
   const resetTypingStarted = useCallback(() => {
     setIsTypingStarted(false);
@@ -114,7 +129,8 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
     setIsTestCompleted(false);
     setResultData(null);
     setRestartNonce((n) => n + 1);
-  }, []);
+    applyRandomTheme();
+  }, [applyRandomTheme]);
 
   const startPracticeWords = useCallback((words: string[]) => {
     const clean = words.filter(Boolean);
@@ -131,7 +147,7 @@ export const TypingProvider: React.FC<TypingProviderProps> = ({ children }) => {
     setIsTestCompleted(false);
     setResultData(null);
     setRestartNonce((n) => n + 1);
-  }, []);
+  }, [setConfig]);
 
   const value: TypingContextType = useMemo(
     () => ({

@@ -18,3 +18,4 @@ export * from "./scoring/stats.js";
 export * from "./typing/languages.js";
 export * from "./typing/punctuation.js";
 export * from "./typing/funbox.js";
+export * from "./typing/layouts.js";

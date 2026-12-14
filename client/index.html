@@ -12,6 +12,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
     rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var bgMap = {
+          serika_dark: "#323437", serika: "#e1e1e3", "8008": "#333a45",
+          "80s_after_dark": "#1b1d36", "9009": "#eeebe2", aether: "#101820",
+          alduin: "#1c1c1c", alpine: "#f7f7f9", arch: "#0c0d11", aurora: "#011926",
+          beach: "#ffeead", bento: "#2d394d", bingsu: "#83616e", bliss: "#262727",
+          blue_dolphin: "#003f5c", blueberry_dark: "#212b42", botanical: "#7b9c98",
+          breeze: "#e8edf2", bushido: "#242933", cafe: "#ceb18d", carbon: "#313131",
+          catppuccin: "#1e1e2e", dracula: "#282a36", matrix: "#000000",
+          monokai: "#272822", nord: "#2e3440", one_dark: "#282c34",
+          sewing_tin: "#241963", tokyo_night: "#1a1b26", solarized_dark: "#002b36",
+          gruvbox_dark: "#282828", minimal_light: "#f5f5f5"
+        };
+        var rawCfg = localStorage.getItem("fizztype_config");
+        var cfg = rawCfg ? JSON.parse(rawCfg) : null;
+        var themeId = (cfg && cfg.theme) || localStorage.getItem("fizztype_theme") || "serika_dark";
+        var bg = (cfg && cfg.customTheme && Array.isArray(cfg.customThemeColors) && cfg.customThemeColors[0]) || bgMap[themeId] || "#323437";
+        document.documentElement.style.backgroundColor = bg;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

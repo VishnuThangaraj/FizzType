@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -36,6 +36,9 @@ function renderHarness() {
 }
 
 describe("CommandLineModal (P5-T06)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
   it("opens via Escape, searches 'time 60', and applies time=60 on Enter", async () => {
     const user = userEvent.setup();
     renderHarness();

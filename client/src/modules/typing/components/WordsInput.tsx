@@ -1,8 +1,14 @@
 import { forwardRef, useRef } from "react";
+import {
+  emulateKeyCharacter,
+  isOppositeShiftValid,
+} from "../engine/layout-emulator";
 
 export interface WordsInputProps {
   disabled?: boolean;
   quickRestart: "off" | "tab" | "esc" | "enter";
+  layout?: string;
+  oppositeShiftMode?: "off" | "on" | "keymap";
   tabArmed: boolean;
   onTabKey: () => void;
   onRestart: () => void;
@@ -23,6 +29,8 @@ export const WordsInput = forwardRef<HTMLTextAreaElement, WordsInputProps>(
     {
       disabled = false,
       quickRestart,
+      layout = "default",
+      oppositeShiftMode = "off",
       tabArmed,
       onTabKey,
       onRestart,
@@ -40,6 +48,7 @@ export const WordsInput = forwardRef<HTMLTextAreaElement, WordsInputProps>(
     ref,
   ) {
     const isComposingRef = useRef(false);
+    const activeShiftSideRef = useRef<"left" | "right" | null>(null);
 
     return (
       <textarea
@@ -88,8 +97,25 @@ export const WordsInput = forwardRef<HTMLTextAreaElement, WordsInputProps>(
             onInsertText(value);
           }
         }}
+        onKeyUp={(e) => {
+          if (e.key === "Shift") {
+            activeShiftSideRef.current = null;
+          }
+        }}
         onKeyDown={(e) => {
+          if (e.key === "Shift") {
+            activeShiftSideRef.current =
+              e.location === 2 ? "right" : e.location === 1 ? "left" : activeShiftSideRef.current;
+            return;
+          }
+
           onPhysicalKeyPress?.(e.code, e.shiftKey);
+
+          if (e.key === "Escape" && quickRestart === "esc") {
+            e.preventDefault();
+            onRestart();
+            return;
+          }
 
           if (e.key === "Tab") {
             e.preventDefault();
@@ -134,6 +160,33 @@ export const WordsInput = forwardRef<HTMLTextAreaElement, WordsInputProps>(
           if (e.key === " ") {
             e.preventDefault();
             onSpace();
+            return;
+          }
+
+          if (e.key.length === 1) {
+            if (
+              !isOppositeShiftValid({
+                code: e.code,
+                shiftKey: e.shiftKey,
+                shiftSide: activeShiftSideRef.current,
+                mode: oppositeShiftMode,
+              })
+            ) {
+              e.preventDefault();
+              return;
+            }
+
+            if (layout !== "default") {
+              const emulated = emulateKeyCharacter({
+                code: e.code,
+                shiftKey: e.shiftKey,
+                layout,
+              });
+              if (emulated) {
+                e.preventDefault();
+                onInsertText(emulated);
+              }
+            }
           }
         }}
       />

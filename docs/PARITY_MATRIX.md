@@ -65,17 +65,17 @@
 
 | Feature / Sub-feature | Status | Verification | Audit IDs | Notes |
 |---|---|---|---|---|
-| **Settings route & page shell** (quick nav, collapsible sections, search) | Missing | Verified (repo: `frontend/src/ts/pages`, `packages/schemas/src/configs.ts`) | `AUD-011` | `/settings` falls through to `<Typing />` |
-| **Behavior group** (tags, presets, difficulty, quickRestart, repeatQuotes, blindMode, minSpeed/Acc/Burst, language, funbox, etc.) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | None implemented |
-| **Input group** (freedomMode, strictSpace, oppositeShiftMode, stopOnError, confidenceMode, quickEnd, indicateTypos, hideExtraLetters, lazyMode, layout, etc.) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | None implemented |
-| **Sound group** (soundVolume, click sound packs, error sound, time warning) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | `change-logs.ts` mentions sound engine in v0.0.1, but zero audio code exists |
-| **Caret group** (smoothCaret, caretStyle, paceCaret, repeatedPace, paceCaretStyle) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Appearance group** (timerStyle/Color/Opacity, liveStats styles, highlightMode, tapeMode, smoothLineScroll, showAllLines, decimals, speedUnit, startGraphsAtZero, maxLineWidth, fontSize, fontFamily, keymap) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Theme group** (flipTestColors, colorfulMode, customBackground, autoSwitchTheme, randomTheme, preset themes, custom theme editor, favorite themes) | Partial | Verified (`theme.constant.ts`) | `AUD-012`, `AUD-013`, `AUD-024` | 31 preset themes fixed (`AUD-012`/`AUD-013` closed) + Command Line preview; custom theme & settings group in Phase 6 |
-| **Hide elements group** (showKeyTips, showOutOfFocusWarning, capsLockWarning, showAverage, showPb) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented (ads excluded per prompt) |
-| **Danger zone group** (import/export JSON config, reset settings) | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Keyboard layout emulation & keymap display** | Missing | Verified (repo: `packages/schemas/src/configs.ts`) | — | Not implemented |
-| **Tags & Presets CRUD** | Missing | Verified (repo: `backend/src/api/controllers/user.ts`) | — | Not implemented |
+| **Settings route & page shell** (quick nav, collapsible sections, search) | Done | Verified (`SettingsPage.spec.tsx`, `settings-flow.spec.ts`) | `AUD-011` | `/settings` implemented with `QuickNav`, `SettingsSearch`, collapsible `SettingSection`s, and `?scrollTo=` |
+| **Behavior group** (tags, presets, difficulty, quickRestart, repeatQuotes, blindMode, minSpeed/Acc/Burst, language, funbox, etc.) | Done (settings; server tags/presets in Phase 8) | Verified (`SettingsPage.spec.tsx`) | — | All behavior config settings editable & persisted in `localStorage` |
+| **Input group** (freedomMode, strictSpace, oppositeShiftMode, stopOnError, confidenceMode, quickEnd, indicateTypos, hideExtraLetters, lazyMode, layout, etc.) | Done | Verified (`SettingsPage.spec.tsx`) | — | All input settings editable, persisted, and enforced |
+| **Sound group** (soundVolume, click sound packs, error sound, time warning) | Done | Verified (`audio-synth.spec.ts`) | — | Clean-room Web Audio synthesizer (`26` click profiles, `4` error profiles, time warning chimes) |
+| **Caret group** (smoothCaret, caretStyle, paceCaret, repeatedPace, paceCaretStyle) | Done | Verified (`Caret.spec.tsx`, `SettingsPage.spec.tsx`) | — | All caret & pace caret settings configurable on `/settings` & Command Line |
+| **Appearance group** (timerStyle/Color/Opacity, liveStats styles, highlightMode, tapeMode, smoothLineScroll, showAllLines, decimals, speedUnit, startGraphsAtZero, maxLineWidth, fontSize, fontFamily, keymap) | Done | Verified (`fonts.spec.ts`, `TestKeymap.spec.tsx`, `SettingsPage.spec.tsx`) | `AUD-029` | All appearance settings configurable; Google Fonts lazy loader & dark pre-paint boot active |
+| **Theme group** (flipTestColors, colorfulMode, customBackground, autoSwitchTheme, randomTheme, preset themes, custom theme editor, favorite themes) | Done | Verified (`themes.spec.tsx`, `SettingsPage.spec.tsx`) | `AUD-012`, `AUD-013`, `AUD-024` | 32 semantic 10-token themes, `CustomThemeEditor` + `?customTheme=`, favorites, auto-switch, random theme, safe HTTPS background + filters |
+| **Hide elements group** (showKeyTips, showOutOfFocusWarning, capsLockWarning, showAverage, showPb) | Done | Verified (`SettingsPage.spec.tsx`) | — | Wired across Test page, Result page, and Footer (ads excluded per prompt) |
+| **Danger zone group** (import/export JSON config, reset settings) | Done | Verified (`ConfigProvider.spec.tsx`, `SettingsPage.spec.tsx`) | — | Schema-validated JSON import/export & modal-confirmed reset |
+| **Keyboard layout emulation & keymap display** | Done | Verified (`layout-emulator.spec.ts`, `TestKeymap.spec.tsx`) | — | 9 layout emulators + `oppositeShiftMode` + 7 visual `TestKeymap` styles |
+| **Tags & Presets CRUD** | Missing | Verified (repo: `backend/src/api/controllers/user.ts`) | — | Scoped to Phase 8 |
 
 ---
 

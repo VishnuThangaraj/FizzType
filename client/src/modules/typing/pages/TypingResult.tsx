@@ -10,6 +10,7 @@ import {
   faImage,
   faCrown,
 } from "@fortawesome/free-solid-svg-icons";
+import { convertSpeedUnit } from "@fizztype/shared";
 import { useTheme } from "../../../shared/context";
 import { captureResultScreenshot } from "../../../services/screenshot";
 import TypingChart from "../components/TypingChart";
@@ -154,6 +155,14 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
 
   const formattedSessionTime = formatSessionTime(result.time);
   const invalidationMsg = getInvalidationMessage(result);
+  const displaySpeed = (wpmVal: number) => {
+    const converted = convertSpeedUnit(wpmVal, config.typingSpeedUnit);
+    return config.alwaysShowDecimalPlaces
+      ? converted.toFixed(2)
+      : String(Math.round(converted));
+  };
+  const displayPct = (pctVal: number) =>
+    config.alwaysShowDecimalPlaces ? pctVal.toFixed(2) : String(Math.round(pctVal));
 
   return (
     <div className="w-full flex-1 flex flex-col justify-center py-4 select-none">
@@ -179,7 +188,7 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
               className="text-3xl font-mono opacity-50 tracking-wide font-normal lowercase leading-none mb-1.5 flex items-center gap-2"
               style={{ color: primary }}
             >
-              <span>wpm</span>
+              <span>{config.typingSpeedUnit}</span>
               {result.isPb && (
                 <span
                   title="New Personal Best"
@@ -194,7 +203,7 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
               className="text-6xl sm:text-7xl font-mono font-medium leading-none tracking-tight"
               style={{ color: accent }}
             >
-              {result.wpm}
+              {displaySpeed(result.wpm)}
             </div>
           </div>
           <div>
@@ -208,7 +217,7 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
               className="text-6xl sm:text-7xl font-mono font-medium leading-none tracking-tight"
               style={{ color: accent }}
             >
-              {result.accuracy}%
+              {displayPct(result.accuracy)}%
             </div>
           </div>
         </div>
@@ -262,7 +271,7 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
             className="text-5xl font-mono font-medium leading-none"
             style={{ color: accent }}
           >
-            {result.raw}
+            {displaySpeed(result.raw)}
           </span>
         </div>
 
@@ -436,40 +445,42 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
       </div>
 
       {/* Keyboard Shortcuts Hint */}
-      <div
-        className="flex flex-col items-center gap-1.5 text-xs font-mono opacity-40"
-        style={{ color: primary }}
-      >
-        <div className="flex items-center gap-2">
-          <kbd
-            className="px-1.5 py-0.5 rounded text-[11px] font-mono transition-colors border"
-            style={{
-              backgroundColor: tertiary + "15",
-              borderColor: tabPressed ? accent : "rgba(255,255,255,0.1)",
-              color: tabPressed ? accent : undefined,
-            }}
-          >
-            tab &gt; enter
-          </kbd>
-          <span>- restart test</span>
+      {config.showKeyTips && (
+        <div
+          className="flex flex-col items-center gap-1.5 text-xs font-mono opacity-40"
+          style={{ color: primary }}
+        >
+          <div className="flex items-center gap-2">
+            <kbd
+              className="px-1.5 py-0.5 rounded text-[11px] font-mono transition-colors border"
+              style={{
+                backgroundColor: tertiary + "15",
+                borderColor: tabPressed ? accent : "rgba(255,255,255,0.1)",
+                color: tabPressed ? accent : undefined,
+              }}
+            >
+              tab &gt; enter
+            </kbd>
+            <span>- restart test</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <kbd
+              className="px-1.5 py-0.5 rounded text-[11px] font-mono border border-white/10"
+              style={{ backgroundColor: tertiary + "15" }}
+            >
+              escape
+            </kbd>
+            <span>or</span>
+            <kbd
+              className="px-1.5 py-0.5 rounded text-[11px] font-mono border border-white/10"
+              style={{ backgroundColor: tertiary + "15" }}
+            >
+              ctrl + shift + p
+            </kbd>
+            <span>- command line</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <kbd
-            className="px-1.5 py-0.5 rounded text-[11px] font-mono border border-white/10"
-            style={{ backgroundColor: tertiary + "15" }}
-          >
-            escape
-          </kbd>
-          <span>or</span>
-          <kbd
-            className="px-1.5 py-0.5 rounded text-[11px] font-mono border border-white/10"
-            style={{ backgroundColor: tertiary + "15" }}
-          >
-            ctrl + shift + p
-          </kbd>
-          <span>- command line</span>
-        </div>
-      </div>
+      )}
 
       <PracticeWordsModal
         open={practiceOpen}

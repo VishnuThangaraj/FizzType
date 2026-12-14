@@ -8,7 +8,7 @@
 
 ## Executive Summary (Worst Problems)
 
-> **Phase 5 Progress Note:** `AUD-001`–`AUD-017`, `AUD-019`, `AUD-020`, `AUD-023`, `AUD-025`–`AUD-028`, and `AUD-031`–`AUD-033` are **CLOSED**. Phase 5 completed Test Page modes/options/modals, caret & pace caret, live stats, Result View (chart, words history, replay, practice words, PNG screenshot), Command Line (`Esc`/`Ctrl+Shift+P`), shareable `?testSettings=` links, and `NotFoundPage` (404). Open audit items remain scoped to Phases 6–11 (`AUD-018` navbar bell inbox in Phase 10; `AUD-021`/`AUD-022`/`AUD-024`/`AUD-029`/`AUD-030` in Phases 6, 11). See `docs/PROGRESS.md`.
+> **Phase 6 Progress Note:** `AUD-001`–`AUD-017`, `AUD-019`, `AUD-020`, `AUD-023`–`AUD-029`, and `AUD-031`–`AUD-033` are **CLOSED**. Phase 6 added `ConfigProvider` local persistence, semantic 10-token `themes.ts` (32 presets + custom themes + auto/random theme), lazy Google Fonts + pre-paint dark boot (`AUD-029`), 9 layout emulators + `TestKeymap`, zero-asset Web Audio `audio-synth.ts`, and full `/settings` page across all 8 groups. Open audit items remain scoped to Phases 7–11 (`AUD-018` in Phase 10; `AUD-021`/`AUD-022`/`AUD-030` in Phase 11). See `docs/PROGRESS.md`.
 
 FizzType is currently an early client-side prototype (15/30/60/120s English typing test + result view + theme modal + legal pages) paired with a 12-line Express server stub. **It cannot serve as a production typing platform or Monkeytype replica without foundational work across both layers:**
 

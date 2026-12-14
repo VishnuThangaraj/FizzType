@@ -3,10 +3,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { useTypingCaps } from "../hooks/use-typing-caps";
 import { useTheme } from "../../../shared/context";
+import useTyping from "../hooks/use-typing";
 
 const CapsLockDetector = () => {
   const { accent, secondary } = useTheme();
   const { capsLock } = useTypingCaps();
+  const { config } = useTyping();
+
+  if (!config.capsLockWarning) return null;
 
   return (
     <div

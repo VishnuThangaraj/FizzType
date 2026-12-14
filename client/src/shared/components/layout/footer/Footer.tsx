@@ -11,6 +11,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { appVersion } from "../../../../config/app-config";
 import { useTheme } from "../../../context";
+import useTyping from "../../../../modules/typing/hooks/use-typing";
 import { useState } from "react";
 import ContactModal from "../../ui/modal/ContactModal";
 import SupportModal from "../../ui/modal/SupportModal";
@@ -21,6 +22,7 @@ const Footer = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { themeName, accent, primary, tertiary } = useTheme();
+  const { config } = useTyping();
 
   const [openTheme, setOpenTheme] = useState(false);
   const [openSupport, setOpenSupport] = useState(false);
@@ -36,7 +38,7 @@ const Footer = () => {
 
   return (
     <div className="flex flex-col w-full gap-5 text-sm">
-      <FooterKeys />
+      {config.showKeyTips && <FooterKeys />}
       <div className="flex justify-between items-center">
         {/* Footer Left */}
         <div className="flex justify-between gap-5">

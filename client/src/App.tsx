@@ -10,6 +10,7 @@ import Navbar from "./shared/components/layout/navbar/Navbar";
 import Footer from "./shared/components/layout/footer/Footer";
 import {
   CommandLineProvider,
+  decodeCustomTheme,
   useCommandLine,
   useTheme,
 } from "./shared/context";
@@ -22,6 +23,7 @@ import {
 import useTyping from "./modules/typing/hooks/use-typing";
 
 const Typing = lazy(() => import("./modules/typing/pages/Typing"));
+const SettingsPage = lazy(() => import("./modules/settings/pages/SettingsPage"));
 const PrivacyPolicy = lazy(() => import("./modules/legal/pages/PrivacyPolicy"));
 const Security = lazy(() => import("./modules/legal/pages/Security"));
 const TermsOfService = lazy(
@@ -69,28 +71,50 @@ const UrlTestSettingsSync = () => {
   const [warning, setWarning] = useState<string | null>(null);
 
   const encodedSettings = searchParams.get("testSettings");
+  const encodedCustomTheme = searchParams.get("customTheme");
 
   useEffect(() => {
-    if (!encodedSettings) return;
+    if (!encodedSettings && !encodedCustomTheme) return;
 
-    const decoded = decodeTestSettings(encodedSettings);
-    if (decoded.ok) {
-      const { patch, customText } = payloadToConfigPatch(decoded.data);
-      if (customText) {
-        setCustomText(customText);
+    if (encodedSettings) {
+      const decoded = decodeTestSettings(encodedSettings);
+      if (decoded.ok) {
+        const { patch, customText } = payloadToConfigPatch(decoded.data);
+        if (customText) {
+          setCustomText(customText);
+        }
+        if (Object.keys(patch).length > 0) {
+          updateConfig(patch);
+        }
+      } else {
+        queueMicrotask(() => setWarning(decoded.error));
       }
-      if (Object.keys(patch).length > 0) {
-        updateConfig(patch);
+    }
+
+    if (encodedCustomTheme) {
+      const decodedTheme = decodeCustomTheme(encodedCustomTheme);
+      if (decodedTheme.ok) {
+        updateConfig({
+          customTheme: true,
+          customThemeColors: decodedTheme.colors,
+        });
+      } else {
+        queueMicrotask(() => setWarning("Invalid customTheme parameter."));
       }
-    } else {
-      queueMicrotask(() => setWarning(decoded.error));
     }
 
     const next = new URLSearchParams(searchParams);
     next.delete("testSettings");
     next.delete("customTheme");
     setSearchParams(next, { replace: true });
-  }, [encodedSettings, searchParams, setSearchParams, setCustomText, updateConfig]);
+  }, [
+    encodedSettings,
+    encodedCustomTheme,
+    searchParams,
+    setSearchParams,
+    setCustomText,
+    updateConfig,
+  ]);
 
   if (!warning) return null;
 
@@ -126,25 +150,55 @@ const CommandLineSharePortal = () => {
   );
 };
 
+const CustomBackgroundLayer = () => {
+  const { config } = useTyping();
+  const rawUrl = config.customBackground.trim();
+  if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return null;
+
+  const [blur, brightness, saturate, opacity] = config.customBackgroundFilter;
+  const bgSize =
+    config.customBackgroundSize === "contain"
+      ? "contain"
+      : config.customBackgroundSize === "max"
+        ? "100% 100%"
+        : "cover";
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none z-0 bg-center bg-no-repeat"
+      style={{
+        backgroundImage: `url("${rawUrl.replace(/"/g, "%22")}")`,
+        backgroundSize: bgSize,
+        filter: `blur(${blur * 4}px) brightness(${brightness}) saturate(${saturate})`,
+        opacity,
+      }}
+    />
+  );
+};
+
 // Layout with Navbar and Footer
 const MainLayout = ({ elementStyle }: StyleElementProps) => {
   const { isTypingStarted } = useTyping();
 
   return (
     <div
-      className="min-h-screen flex flex-col justify-between px-[10%] py-[2%] transition-colors duration-200"
+      className="relative min-h-screen flex flex-col justify-between px-[10%] py-[2%] transition-colors duration-200"
       style={elementStyle}
     >
-      <Navbar />
-      <div key="content-holder" className="flex-1 flex flex-col">
-        <Outlet />
-      </div>
-      <div
-        className={`w-full transition-opacity duration-200 ${
-          isTypingStarted ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <Footer />
+      <CustomBackgroundLayer />
+      <div className="relative z-10 flex flex-col flex-1 justify-between">
+        <Navbar />
+        <div key="content-holder" className="flex-1 flex flex-col">
+          <Outlet />
+        </div>
+        <div
+          className={`w-full transition-opacity duration-200 ${
+            isTypingStarted ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <Footer />
+        </div>
       </div>
     </div>
   );
@@ -178,15 +232,7 @@ const App = () => {
           {/* Pages WITH Navbar and Footer */}
           <Route element={<MainLayout elementStyle={elementStyle} />}>
             <Route path="/" element={<Typing />} />
-            <Route
-              path="/settings"
-              element={
-                <RoutePlaceholder
-                  title="Settings"
-                  detail="Full settings and theme customization will be completed in Phase 6."
-                />
-              }
-            />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route
               path="/leaderboards"
               element={

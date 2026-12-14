@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
@@ -7,6 +7,9 @@ import { TypingProvider } from "../modules/typing/context";
 import { encodeTestSettings } from "../modules/typing/url-actions";
 
 describe("App smoke & URL/404 routes", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
   it("renders FizzType logo and initial typing words", async () => {
     render(
       <ThemeProvider>
