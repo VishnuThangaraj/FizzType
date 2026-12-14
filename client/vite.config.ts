@@ -9,21 +9,17 @@ const __dirname = import.meta.dirname;
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5154,
+    port: 5153,
+    proxy: {
+      "/api": {
+        target: "http://localhost:6969",
+        changeOrigin: true,
+      },
+    },
   },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
-    },
-  },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        additionalData: `
-          @use "@/shared/styles/colors" as *;
-          @use "@/shared/styles/variables" as *;
-        `,
-      },
     },
   },
 });
