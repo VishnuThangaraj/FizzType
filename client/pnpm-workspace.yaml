@@ -1,4 +1,0 @@
-overrides:
-  cross-spawn: '>=7.1.1'
-  minimatch: '>=11.0.8'
-  zod: '>=4.6.6'
