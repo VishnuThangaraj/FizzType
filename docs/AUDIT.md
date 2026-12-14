@@ -4,6 +4,9 @@
 **Scope:** Full read-only discovery and audit of `client/` and `server/` against Monkeytype (`github.com/monkeytypegame/monkeytype` reference source).  
 **Browser note:** Live Chrome DevTools inspection of `https://monkeytype.com` failed (`DevToolsActivePort` missing at `/home/vishnuthangaraj/.config/google-chrome/DevToolsActivePort`). All reference behavior is therefore verified directly from the public Monkeytype source repository (`frontend/src/`, `backend/src/`, `packages/`), and live-browser-only visual nuances are flagged **Unverified** in `docs/PARITY_MATRIX.md`.
 
+### Closed Audit IDs
+- **Phase 2:** `AUD-012` (`P2-T02`), `AUD-019` (`P2-T01`), `AUD-023` (`P2-T02`), `AUD-026` (`P2-T04`), `AUD-028` (`P2-T03`/`P2-T05`/`P2-T06`), `AUD-031` (`P2-T01`/`P2-T04`), `AUD-032` (`P2-T02`). *(Partial progress on `AUD-025` in `P2-T04` and `AUD-027` in `P2-T02`.)*
+
 ---
 
 ## Executive Summary (Worst Problems)
