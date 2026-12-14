@@ -80,6 +80,9 @@ htmlcov/
 
 .eslintcache
 .stylelintcache
+test-results/
+playwright-report/
+blob-report/
 
 # =========================
 # TypeScript

@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 const __dirname = import.meta.dirname;
+const apiProxyTarget =
+  process.env.VITE_API_PROXY_TARGET || "http://localhost:6969";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,7 +14,7 @@ export default defineConfig({
     port: 5153,
     proxy: {
       "/api": {
-        target: "http://localhost:6969",
+        target: apiProxyTarget,
         changeOrigin: true,
       },
     },
