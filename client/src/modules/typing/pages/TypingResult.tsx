@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronRight,
@@ -21,6 +21,13 @@ const TypingResult = ({ result, onRestart }: TypingResultProps) => {
   const { accent, primary, tertiary, background } = useTheme();
   const [copiedToast, setCopiedToast] = useState(false);
   const [tabPressed, setTabPressed] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Keyboard shortcut listener: Tab > Enter to restart
   useEffect(() => {
@@ -72,10 +79,14 @@ Consistency: ${result.consistency}%
 Time: ${result.time}s
 Mode: ${result.testType.mode} ${result.testType.amount}`;
 
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopiedToast(true);
-      setTimeout(() => setCopiedToast(false), 2000);
-    });
+    navigator.clipboard
+      ?.writeText(text)
+      .then(() => {
+        setCopiedToast(true);
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => setCopiedToast(false), 2000);
+      })
+      .catch(() => {});
   }, [result]);
 
   const formattedSessionTime = `00:00:${String(result.time).padStart(2, "0")} session`;

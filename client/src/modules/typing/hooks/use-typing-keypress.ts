@@ -56,7 +56,9 @@ export const useTypingKeyPress = (
   });
 
   const onKeyLogRef = useRef(onKeyLog);
-  onKeyLogRef.current = onKeyLog;
+  useEffect(() => {
+    onKeyLogRef.current = onKeyLog;
+  }, [onKeyLog]);
 
   const handleUpdateKeyPress = useCallback(
     (letter: string) => {

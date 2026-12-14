@@ -20,7 +20,10 @@ const TypingScreen = () => {
   } = useTyping();
 
   const [isFocused, setIsFocused] = useState(true);
-  const [timeLeft, setTimeLeft] = useState<number>(duration);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const timeLeft = isTypingStarted
+    ? Math.max(0, duration - elapsedSeconds)
+    : duration;
 
   const currentSecondKeystrokes = useRef({ keys: 0, errors: 0 });
   const historyRef = useRef<SecondHistoryItem[]>([]);
@@ -46,7 +49,9 @@ const TypingScreen = () => {
   } = useTypingKeyPress({ isFocused, onKeyLog: handleKeyLog });
 
   const charStatsRef = useRef(charStats);
-  charStatsRef.current = charStats;
+  useEffect(() => {
+    charStatsRef.current = charStats;
+  }, [charStats]);
 
   const [scrollOffset, setScrollOffset] = useState(0);
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
@@ -90,19 +95,12 @@ const TypingScreen = () => {
     setIsFocused(true);
     resetInactivityTimer();
     setIsTypingStarted(false);
-    setTimeLeft(duration);
+    setElapsedSeconds(0);
     elapsedSecondsRef.current = 0;
     historyRef.current = [];
     currentSecondKeystrokes.current = { keys: 0, errors: 0 };
     handleTestReset();
-  }, [duration, handleTestReset, resetInactivityTimer, setIsTypingStarted]);
-
-  // Keep timeLeft in sync when duration changes before test starts
-  useEffect(() => {
-    if (!isTypingStarted) {
-      setTimeLeft(duration);
-    }
-  }, [duration, isTypingStarted]);
+  }, [handleTestReset, resetInactivityTimer, setIsTypingStarted]);
 
   // Countdown timer when typing has started
   useEffect(() => {
@@ -129,81 +127,71 @@ const TypingScreen = () => {
       });
 
       currentSecondKeystrokes.current = { keys: 0, errors: 0 };
+      setElapsedSeconds(sec);
 
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          return 0;
+      if (sec >= duration) {
+        clearInterval(interval);
+        const stats = charStatsRef.current;
+        const totalCharsTyped = stats.correct + stats.incorrect + stats.extra;
+        const accuracy =
+          totalCharsTyped > 0
+            ? Math.round((stats.correct / totalCharsTyped) * 100)
+            : 100;
+        const finalWpm = Math.max(
+          0,
+          Math.round((stats.correct / 5) / (duration / 60)),
+        );
+        const finalRaw = Math.max(
+          0,
+          Math.round((totalCharsTyped / 5) / (duration / 60)),
+        );
+
+        let consistency = 100;
+        const history = [...historyRef.current];
+        if (history.length > 0) {
+          const rawValues = history.map((h) => h.raw);
+          const mean = rawValues.reduce((a, b) => a + b, 0) / rawValues.length;
+          if (mean > 0) {
+            const variance =
+              rawValues.reduce((a, b) => a + Math.pow(b - mean, 2), 0) /
+              rawValues.length;
+            const stdDev = Math.sqrt(variance);
+            consistency = Math.max(
+              0,
+              Math.min(100, Math.round(100 * (1 - stdDev / mean))),
+            );
+          }
         }
-        return prev - 1;
-      });
+
+        const result: TypingResultData = {
+          wpm: finalWpm,
+          raw: finalRaw,
+          accuracy,
+          characters: {
+            correct: stats.correct,
+            incorrect: stats.incorrect,
+            extra: stats.extra,
+            missed: stats.missed,
+          },
+          consistency,
+          time: duration,
+          testType: {
+            mode: typingMode,
+            amount: duration,
+            language: "english",
+          },
+          history,
+        };
+
+        setResultData(result);
+        setIsTestCompleted(true);
+        onReset();
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isTypingStarted]);
-
-  // When timer reaches 0, compute result data and transition to Result page
-  useEffect(() => {
-    if (isTypingStarted && timeLeft === 0) {
-      const stats = charStatsRef.current;
-      const totalCharsTyped = stats.correct + stats.incorrect + stats.extra;
-      const accuracy =
-        totalCharsTyped > 0
-          ? Math.round((stats.correct / totalCharsTyped) * 100)
-          : 100;
-      const finalWpm = Math.max(
-        0,
-        Math.round((stats.correct / 5) / (duration / 60)),
-      );
-      const finalRaw = Math.max(
-        0,
-        Math.round((totalCharsTyped / 5) / (duration / 60)),
-      );
-
-      let consistency = 100;
-      const history = [...historyRef.current];
-      if (history.length > 0) {
-        const rawValues = history.map((h) => h.raw);
-        const mean = rawValues.reduce((a, b) => a + b, 0) / rawValues.length;
-        if (mean > 0) {
-          const variance =
-            rawValues.reduce((a, b) => a + Math.pow(b - mean, 2), 0) /
-            rawValues.length;
-          const stdDev = Math.sqrt(variance);
-          consistency = Math.max(
-            0,
-            Math.min(100, Math.round(100 * (1 - stdDev / mean))),
-          );
-        }
-      }
-
-      const result: TypingResultData = {
-        wpm: finalWpm,
-        raw: finalRaw,
-        accuracy,
-        characters: {
-          correct: stats.correct,
-          incorrect: stats.incorrect,
-          extra: stats.extra,
-          missed: stats.missed,
-        },
-        consistency,
-        time: duration,
-        testType: {
-          mode: typingMode,
-          amount: duration,
-          language: "english",
-        },
-        history,
-      };
-
-      setResultData(result);
-      setIsTestCompleted(true);
-      onReset();
-    }
   }, [
     isTypingStarted,
-    timeLeft,
     duration,
     typingMode,
     setIsTestCompleted,
@@ -269,7 +257,7 @@ const TypingScreen = () => {
     const isEnd = currentIndex >= currentWord.length;
 
     let targetEl: HTMLSpanElement | undefined;
-    let placeAfter = false;
+    let placeAfter: boolean;
 
     if (isExtra) {
       const extraIndex = currentIndex - currentWord.length - 1;
@@ -300,7 +288,7 @@ const TypingScreen = () => {
       opacity: 1,
       initialized: true,
     });
-  }, [wordCount.total, currentIndex, sampleWords, letterRefs, typedWords]);
+  }, [wordCount.total, currentIndex, sampleWords, letterRefs]);
 
   const updateDimensionsAndScroll = useCallback(() => {
     const word0 = wordRefs.current.get(0);
