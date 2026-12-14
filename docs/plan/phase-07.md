@@ -9,7 +9,7 @@
 - **Fixes:** `AUD-025` (auth), Parity rows (Server Auth & sessions)
 - **Depends on:** `P3-T04`
 - **Files:**
-  - Create: `server/src/services/mail.service.ts`, `server/src/services/auth.service.ts`, `server/src/middleware/auth.ts`, `server/src/controllers/auth.controller.ts`, `server/src/routes/auth.routes.ts`, `server/src/__tests__/auth.integration.spec.ts`
+  - Create: `server/src/services/mail.service.ts`, `server/src/services/auth.service.ts`, `server/src/middleware/auth.ts`, `server/src/controllers/auth.controller.ts`, `server/src/controllers/user.controller.ts`, `server/src/routes/auth.routes.ts`, `server/src/routes/user.routes.ts`, `server/src/__tests__/auth.integration.spec.ts`
   - Modify: `server/package.json`, `server/src/config/env.ts`, `server/.env.example`, `server/src/routes/index.ts`
 - **Steps:**
   1. Add `nodemailer` (`@types/nodemailer`) to `server/package.json` and optional `SMTP_*` + `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`GOOGLE_CALLBACK_URL` vars to `env.ts` & `.env.example`.
@@ -22,7 +22,8 @@
      - `verifyEmail(token)`, `forgotPassword(email)` (always returns generic `200` to avoid user enumeration), `resetPassword(token, newPassword)` (clears all refresh tokens).
      - `googleAuthRedirect()` & `googleAuthCallback(code)`: exchanges code with Google OAuth2, links/creates user (choosing safe unique username if needed), sets refresh cookie, redirects to `CLIENT_ORIGIN`.
   4. Implement `requireAuth` & `optionalAuth` middlewares in `server/src/middleware/auth.ts`.
-  5. Apply strict rate limits (`10 req / 15m`) on `/auth/login`, `/auth/register`, `/auth/forgot-password`.
+  5. Create `server/src/controllers/user.controller.ts` & `server/src/routes/user.routes.ts` exposing `GET /api/v1/users/me` (`requireAuth`) and `GET /api/v1/users/checkName/:name` (public), and mount `/auth` and `/users` in `server/src/routes/index.ts`.
+  6. Apply strict rate limits (`10 req / 15m`) on `/auth/login`, `/auth/register`, `/auth/forgot-password`.
 - **Contracts:**
   - `POST /api/v1/auth/register` -> `201 { message, data: { accessToken, user } }` + `Set-Cookie: ft_refresh=...; HttpOnly; SameSite=Lax; Path=/api/v1/auth`.
   - `POST /api/v1/auth/login` -> `200 { message, data: { accessToken, user } }`.

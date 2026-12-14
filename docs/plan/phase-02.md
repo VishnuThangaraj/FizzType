@@ -9,15 +9,13 @@
 - **Fixes:** `AUD-019`, `AUD-031` (client)
 - **Depends on:** None
 - **Files:**
-  - Modify: `client/package.json`, `client/pnpm-lock.yaml`, `client/vite.config.ts`
-  - Delete: `client/src/app/store.ts`
+  - Modify: `client/package.json`, `client/vite.config.ts`
 - **Steps:**
-  1. Create branch `feat/parity-build` from `main`.
-  2. In `client/package.json`, remove `antd`, `@reduxjs/toolkit`, `react-redux`, `axios`, and `js-cookie` from `dependencies`.
-  3. Upgrade `react-router-dom` to `^7.18.5`, `vite` to `^8.3.3` (or latest `8.x` patched), `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` to patched versions resolving `cross-spawn` and `zod` advisories.
-  4. Delete `client/src/app/store.ts` (0-byte unused file).
-  5. Edit `client/vite.config.ts` to remove the `css.preprocessorOptions.scss` block, preserve `server.port: 5153`, and add `server.proxy: { "/api": { target: "http://localhost:6969", changeOrigin: true } }`.
-  6. Run `cd client && pnpm install` to regenerate `client/pnpm-lock.yaml`.
+  1. Switch to feature branch `feat/parity-build` (`git checkout feat/parity-build`).
+  2. In `client/package.json`, remove `antd`, `@reduxjs/toolkit`, `react-redux`, `axios`, and `js-cookie` from `dependencies`, and add `"typecheck": "tsc -b --noEmit"` to `"scripts"`.
+  3. Upgrade `react-router-dom` to `^7.18.5`, `vite` to `^8.3.3` (or latest `8.x` patched), `eslint` / `typescript-eslint` / `eslint-plugin-react-hooks` to patched versions.
+  4. Edit `client/vite.config.ts` to remove the `css.preprocessorOptions.scss` block, preserve `server.port: 5153`, and add `server.proxy: { "/api": { target: "http://localhost:6969", changeOrigin: true } }`.
+  5. Run `cd client && pnpm install` (clean up any temporary standalone lockfile once root workspace is added in `P2-T03`).
 - **Contracts:** `vite.config.ts` dev server listens on `http://localhost:5153` and proxies `/api/*` requests to `http://localhost:6969`.
 - **Edge cases and failure handling:** If any `vite` `8.3.3` or `react-router-dom` `7.18.5` transitive dependency still triggers `pnpm audit`, add explicit `pnpm.overrides` in root/client `package.json` for `cross-spawn >= 7.1.1` and `minimatch >= 11.0.8` and verify lockfile resolution.
 - **Tests:** Run `pnpm audit` and `pnpm build` in `client/` and expect 0 critical/high advisories and clean Vite bundle output.
@@ -26,39 +24,38 @@
   - `cd client && pnpm build`
   - `cd client && pnpm audit --audit-level=high`
 - **Acceptance criteria:**
-  - Unused packages and `client/src/app/store.ts` are removed.
+  - Unused packages are removed from `client/package.json`.
   - `client/vite.config.ts` has no missing `@/shared/styles/*` SCSS references and proxies `/api`.
   - `pnpm audit --audit-level=high` exits `0` in `client/`.
   - `pnpm build` succeeds in `client/`.
-- **Rollback:** `git checkout -- client/package.json client/pnpm-lock.yaml client/vite.config.ts client/src/app/store.ts && cd client && pnpm install`.
+- **Rollback:** `git checkout -- client/package.json client/vite.config.ts && cd client && pnpm install`.
 
 ---
 
-### `P2-T02` — Fix All Client ESLint Errors, Theme Key Mismatches & Dead Files
-- **Goal:** Resolve all 11 ESLint errors and 1 warning in `client/`, fix `t8008`/`t80sAfterDark`/`t9009` theme lookup bug, clean up uncleaned modal timers, and delete dead `TypingResule.tsx`.
-- **Fixes:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-027`, `AUD-032`
+### `P2-T02` — Fix All Client ESLint Errors, Theme Key Mismatches, Strict TS & Typo Debt
+- **Goal:** Resolve all 11 ESLint errors and 1 warning in `client/`, fix `t8008`/`t80sAfterDark`/`t9009` theme lookup bug, clean up uncleaned modal timers, enable `"strict": true` in `client/tsconfig.app.json`, and remove `seconday` typo property.
+- **Fixes:** `AUD-012`, `AUD-019`, `AUD-023`, `AUD-027`, `AUD-028`, `AUD-032`
 - **Depends on:** `P2-T01`
 - **Files:**
-  - Modify: `client/src/modules/typing/components/TypingChart.tsx`, `client/src/modules/typing/components/TypingScreen.tsx`, `client/src/modules/typing/hooks/use-typing-keypress.ts`, `client/src/shared/components/ui/modal/ThemeSwitchModal.tsx`, `client/src/shared/components/ui/modal/ContactModal.tsx`, `client/src/modules/typing/pages/TypingResult.tsx`, `client/src/shared/context/theme.constant.ts`, `client/src/shared/context/ThemeProvider.tsx`, `client/src/shared/context/theme.types.ts`
-  - Delete: `client/src/modules/typing/pages/TypingResule.tsx`
+  - Modify: `client/tsconfig.app.json`, `client/src/modules/typing/components/TypingChart.tsx`, `client/src/modules/typing/components/TypingScreen.tsx`, `client/src/modules/typing/hooks/use-typing-keypress.ts`, `client/src/shared/components/ui/modal/ThemeSwitchModal.tsx`, `client/src/shared/components/ui/modal/ContactModal.tsx`, `client/src/modules/typing/pages/TypingResult.tsx`, `client/src/shared/context/theme.constant.ts`, `client/src/shared/context/ThemeProvider.tsx`, `client/src/shared/context/theme.context.ts`, `client/src/shared/context/theme.types.ts`
 - **Steps:**
-  1. Delete `client/src/modules/typing/pages/TypingResule.tsx`.
+  1. Enable `"strict": true` in `client/tsconfig.app.json` and fix any strict null/type checks surfaced across `client/src/`.
   2. In `TypingChart.tsx`, store `containerWidth` in state updated via `ResizeObserver` / mousemove handler instead of reading `containerRef.current?.clientWidth` during JSX render.
   3. In `TypingScreen.tsx`: move `charStatsRef.current = charStats` into a `useEffect`; derive initial `timeLeft` or reset via key/handler instead of calling `setTimeLeft(duration)` synchronously inside `useEffect`; trigger test completion directly from the timer callback / handler instead of calling `onReset()` inside `useEffect`; remove unused `placeAfter` assignment and extra `typedWords` dependency.
   4. In `use-typing-keypress.ts`, update `onKeyLogRef.current = onKeyLog` inside `useEffect`.
   5. In `ThemeSwitchModal.tsx`, initialize `search` and `selectedIndex` when modal opens via controlled key/wrapper or event callback instead of synchronous `setState` in `useEffect`, and keep `itemRefs` assignment purely as a ref callback without calling/reading `itemRefs.current` during render.
   6. In `ContactModal.tsx` and `TypingResult.tsx`, store clipboard `setTimeout` IDs in a ref and clear on unmount; catch clipboard promise rejections.
-  7. In `theme.constant.ts` and `ThemeProvider.tsx`, rename keys `t8008` -> `"8008"`, `t80sAfterDark` -> `"80sAfterDark"`, `t9009` -> `"9009"`, and remove the `seconday` typo field from `theme.types.ts` and `theme.constant.ts`.
+  7. In `theme.constant.ts`, `theme.context.ts`, and `ThemeProvider.tsx`, rename keys `t8008` -> `"8008"`, `t80sAfterDark` -> `"80sAfterDark"`, `t9009` -> `"9009"`, and remove the `seconday` typo field from `theme.types.ts`, `theme.context.ts`, `ThemeProvider.tsx`, and `theme.constant.ts`.
 - **Contracts:** `ThemeContextType` exposes `{ theme, themeId, themeName, background, primary, secondary, tertiary, accent, invalid, availableThemes, themes, setTheme, setThemeId, previewTheme }` without `seconday`. Every `theme.id` equals its key in `themes`.
 - **Edge cases and failure handling:** Clipboard API unavailable (`!navigator.clipboard` or rejected promise): catch silently and do not show `"Copied!"` toast.
-- **Tests:** Verify `pnpm lint` exits `0` with 0 errors and 0 warnings; verify selecting `8008`, `80s after dark`, and `9009` updates `--bg-color` on `document.documentElement`.
+- **Tests:** Verify `pnpm lint` exits `0` with 0 errors and 0 warnings; verify `pnpm typecheck` passes under `"strict": true`; verify selecting `8008`, `80s after dark`, and `9009` updates `--bg-color` on `document.documentElement`.
 - **Verification commands:**
   - `cd client && pnpm lint`
-  - `cd client && pnpm exec tsc -b --noEmit`
+  - `cd client && pnpm typecheck`
   - `cd client && pnpm build`
 - **Acceptance criteria:**
   - `pnpm lint` exits `0` with 0 errors and 0 warnings.
-  - `TypingResule.tsx` is deleted.
+  - `client/tsconfig.app.json` has `"strict": true` and `pnpm typecheck` passes.
   - Selecting `8008`, `80s after dark`, and `9009` changes active theme CSS variables.
 - **Rollback:** `git revert HEAD` (or restore modified files before commit).
 
@@ -72,7 +69,7 @@
   - Create: `pnpm-workspace.yaml`, `package.json`, `shared/package.json`, `shared/tsconfig.json`, `shared/src/index.ts`, `shared/vitest.config.ts`
   - Modify: `client/package.json`, `server/package.json`, `client/tsconfig.app.json`, `server/tsconfig.json`
 - **Steps:**
-  1. Create root `pnpm-workspace.yaml` listing `packages: ["shared", "client", "server"]` and `allowBuilds: { esbuild: true, bcrypt: true }` (removing `server/pnpm-workspace.yaml` once root workspace controls builds).
+  1. Create root `pnpm-workspace.yaml` listing `packages: ["shared", "client", "server"]` and `allowBuilds: { esbuild: true, bcrypt: true }` so native build scripts are explicitly permitted at workspace root.
   2. Create root `package.json` with scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`.
   3. Create `shared/package.json` (`"name": "@fizztype/shared"`, `"type": "module"`, `"exports": { ".": "./src/index.ts", "./*": "./src/*.ts" }` or compiled `dist/` + source entrypoints), install `zod ^4.6.6` and `vitest`, and export a `SHARED_VERSION` constant + initial `ApiResponse<T>` type.
   4. Add `"@fizztype/shared": "workspace:*"` to `client/package.json` and `server/package.json` and run `pnpm install` at root.
@@ -96,16 +93,15 @@
 - **Fixes:** `AUD-025`, `AUD-026`, `AUD-031` (server)
 - **Depends on:** `P2-T03`
 - **Files:**
-  - Create: `server/.env.example`, `server/eslint.config.js`, `server/src/server.ts`, `server/src/config/env.ts`
+  - Create: `server/.env.example`, `server/eslint.config.js`, `server/vitest.config.ts`, `server/src/server.ts`, `server/src/config/env.ts`, `server/src/controllers/health.controller.ts`
   - Modify: `server/package.json`, `server/tsconfig.json`, `server/src/app.ts`
-  - Delete: `server/pnpm-workspace.yaml` (superseded by root `pnpm-workspace.yaml`)
 - **Steps:**
   1. Update `server/package.json`: upgrade `mongoose` (`>=9.12.2`), `zod` (`>=4.6.6`), `express` (`>=5.2.1` ensuring `body-parser >=2.4.0` and `qs >=6.16.1`), add `helmet`, `cookie-parser`, `express-rate-limit`, `pino`, `pino-http` (dev/prod structured logging), and devDependencies `eslint`, `typescript-eslint`, `vitest`, `supertest`, `@types/supertest`, `@types/cookie-parser`, `mongodb-memory-server`.
   2. Add scripts to `server/package.json`: `"dev": "tsx watch src/server.ts"`, `"build": "tsc -p tsconfig.json"`, `"start": "node dist/server.js"`, `"typecheck": "tsc --noEmit"`, `"lint": "eslint src"`, `"test": "vitest run"`.
   3. Update `server/tsconfig.json`: set `"rootDir": "./src"`, `"outDir": "./dist"`, `"types": ["node"]`, `"strict": true`, `"verbatimModuleSyntax": true`, `"module": "nodenext"`.
   4. Create `server/src/config/env.ts` validating `PORT` (default `6969`), `NODE_ENV`, `CLIENT_ORIGIN` (default `http://localhost:5153`), `MONGO_URI` (optional during health-only boot in Phase 2, required once Phase 3 DB boot runs), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` with Zod.
-  5. Create `server/.env.example` listing every variable name with safe sample values (never real secrets).
-  6. Refactor `server/src/app.ts` to export `createApp()` (Express app with `helmet()`, `cors({ origin: env.CLIENT_ORIGIN, credentials: true })`, `express.json({ limit: "1mb" })`, `cookieParser()`, `GET /api/v1/health`, and JSON 404/error fallback—removing `console.log(req)`). Create `server/src/server.ts` to bind `env.PORT`.
+  5. Create `server/.env.example` listing all 15 env variable keys (`NODE_ENV`, `PORT`, `CLIENT_ORIGIN`, `MONGO_URI`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) with safe sample placeholder values (never real secrets).
+  6. Create `server/src/controllers/health.controller.ts` and refactor `server/src/app.ts` to export `createApp()` (Express app with `helmet()`, `cors({ origin: env.CLIENT_ORIGIN, credentials: true })`, `express.json({ limit: "1mb" })`, `cookieParser()`, `GET /api/v1/health`, and JSON 404/error fallback—removing `console.log(req)`). Create `server/src/server.ts` to bind `env.PORT`.
 - **Contracts:** `GET /api/v1/health` returns `200 { message: "ok", data: { status: "ok", uptime: number, version: string } }`.
 - **Edge cases and failure handling:** Missing/invalid `PORT` in `.env` fails fast at startup with readable Zod error message without printing env values.
 - **Tests:** Write `server/src/__tests__/health.spec.ts` using `supertest(createApp())` asserting `GET /api/v1/health` returns `200` and unknown path returns `404` JSON without leaking stack traces.
@@ -125,13 +121,15 @@
 
 ### `P2-T05` — Configure Client Vitest + Testing Library & Playwright E2E Harness
 - **Goal:** Set up unit/component testing (`vitest` + `@testing-library/react` + `jsdom`) and E2E testing (`@playwright/test`) with one passing smoke test each.
-- **Fixes:** `AUD-028` (test setup)
+- **Fixes:** `AUD-023`, `AUD-028` (test setup)
 - **Depends on:** `P2-T04`
 - **Files:**
   - Create: `client/vitest.config.ts`, `client/src/test/setup.ts`, `client/src/__tests__/app.smoke.spec.tsx`, `client/playwright.config.ts`, `client/e2e/smoke.spec.ts`
-  - Modify: `client/package.json`
+  - Modify: `client/package.json`, `.gitignore`
+  - Delete: `client/test-results/.last-run.json`
 - **Steps:**
-  1. Install `vitest`, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, and `@playwright/test` in `client/` devDependencies.
+  1. Delete stale `client/test-results/.last-run.json` and add `test-results/` and `playwright-report/` to `.gitignore`.
+  2. Install `vitest`, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, and `@playwright/test` in `client/` devDependencies.
   2. Create `client/vitest.config.ts` with `jsdom` environment, `@/` alias, and `src/test/setup.ts` importing `@testing-library/jest-dom/vitest`.
   3. Add `"test": "vitest run"`, `"test:watch": "vitest"`, `"test:e2e": "playwright test"` to `client/package.json`.
   4. Write `client/src/__tests__/app.smoke.spec.tsx` mounting `<App />` inside providers and asserting FizzType header and initial words render.

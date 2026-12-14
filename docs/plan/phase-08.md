@@ -96,8 +96,8 @@
 - **Fixes:** `AUD-011` (`/account-settings`), Parity rows (Account Settings)
 - **Depends on:** `P8-T04`
 - **Files:**
-  - Create: `server/src/controllers/user-account.controller.ts`, `server/src/routes/user.routes.ts`, `server/src/__tests__/user-account.integration.spec.ts`, `client/src/modules/account/pages/AccountSettingsPage.tsx`, `client/src/modules/account/components/settings/AccountTab.tsx`, `AuthenticationTab.tsx`, `BlockedUsersTab.tsx`, `DangerZoneTab.tsx`, `client/src/modules/account/__tests__/AccountSettingsPage.spec.tsx`
-  - Modify: `server/src/routes/index.ts`, `client/src/App.tsx`
+  - Create: `server/src/controllers/user-account.controller.ts`, `server/src/__tests__/user-account.integration.spec.ts`, `client/src/modules/account/pages/AccountSettingsPage.tsx`, `client/src/modules/account/components/settings/AccountTab.tsx`, `AuthenticationTab.tsx`, `BlockedUsersTab.tsx`, `DangerZoneTab.tsx`, `client/src/modules/account/__tests__/AccountSettingsPage.spec.tsx`
+  - Modify: `server/src/routes/user.routes.ts`, `server/src/routes/index.ts`, `client/src/App.tsx`
 - **Steps:**
   1. Implement server endpoints: `PATCH /users/name` (rate-limited + uniqueness check), `PATCH /users/email` (requires password, resets `emailVerified: false`, sends verification email), `PATCH /users/password` (verifies currentPassword, revokes refresh tokens), `POST /users/password` (for Google-only accounts), `DELETE /users/auth/google` (blocked if no password set!), `PATCH /users/leaderboardOptOut` (purges user from `LeaderboardEntry`), `DELETE /users/personalBests`, `POST /users/reset` (requires password), `DELETE /users/me` (requires password, deletes results/configs/presets/connections/apekeys/user).
   2. Build `AccountSettingsPage.tsx` with left tab navigation (`Account`, `Authentication`, `Blocked Users`, `API Keys` slot, `Danger Zone`) and re-authentication confirmation modals.

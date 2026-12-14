@@ -99,8 +99,8 @@
   - Create: `server/src/middleware/ape-key-auth.ts`, `server/src/controllers/ape-key.controller.ts`, `server/src/routes/ape-key.routes.ts`, `server/src/__tests__/ape-keys.integration.spec.ts`, `client/src/modules/account/components/settings/ApeKeysTab.tsx`
   - Modify: `server/src/routes/index.ts`, `server/src/routes/result.routes.ts`, `server/src/routes/user.routes.ts`, `client/src/modules/account/pages/AccountSettingsPage.tsx`
 - **Steps:**
-  1. Implement `ape-key.controller.ts` (`GET`, `POST` capped at 5 keys per user, `PATCH` toggle/rename, `DELETE`).
-  2. Implement `ape-key-auth.ts` hashing incoming `ApeKey <token>`, verifying `enabled: true` and non-banned user, updating `lastUsedOn`, and enforcing 30 req/min rate limit.
+  1. Implement `ape-key.controller.ts` (`GET`, `POST` capped at 5 keys per user, `PATCH` toggle/rename, `DELETE`) and add ApeKey-readable `GET /api/v1/users/personalBests` and `GET /api/v1/users/stats` handlers in `user.controller.ts` + `user.routes.ts`.
+  2. Implement `ape-key-auth.ts` hashing incoming `ApeKey <token>`, verifying `enabled: true` and non-banned user, updating `lastUsedOn`, and enforcing 30 req/min rate limit, and attach `optionalApeKeyAuth` to `GET /results/last`, `GET /users/personalBests`, `GET /users/stats`, and `GET /public/typingStats`.
   3. Build `ApeKeysTab.tsx` with Create Modal showing full key once with Copy button, enable/disable switch, and delete confirmation.
 - **Contracts:** Disabled or deleted ApeKey returns `401`; plaintext key is never returned again by `GET /api/v1/ape-keys`.
 - **Edge cases and failure handling:** Exceeding 5 keys returns `422`; ApeKey cannot call mutating account endpoints (only whitelisted GET endpoints).
