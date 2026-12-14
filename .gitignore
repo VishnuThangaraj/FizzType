@@ -116,6 +116,8 @@ Thumbs.db
 # =========================
 *.local
 *.tgz
+test-results/
+playwright-report/
 
 # Logs
 logs

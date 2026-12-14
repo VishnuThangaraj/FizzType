@@ -12,7 +12,7 @@ export default defineConfig({
     port: 5153,
     proxy: {
       "/api": {
-        target: "http://localhost:6969",
+        target: process.env.VITE_API_TARGET || "http://localhost:6969",
         changeOrigin: true,
       },
     },
